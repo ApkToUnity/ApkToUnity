@@ -33,12 +33,23 @@ public static class ApkExtractor
             throw new InvalidDataException("Choose an Android .apk file.");
 
         var fullDestination = Path.GetFullPath(destination);
-        Directory.CreateDirectory(fullDestination);
         var extractedRoot = Path.Combine(fullDestination, "APK_Contents");
 
         if (Directory.Exists(extractedRoot) && Directory.EnumerateFileSystemEntries(extractedRoot).Any())
             throw new IOException($"The destination already contains an extraction: {extractedRoot}. Choose a new output folder to avoid overwriting files.");
 
+        // Check the archive before creating or extracting any APK contents.
+        using var archive = ZipFile.OpenRead(apkPath);
+        var protectionMarker = archive.Entries.FirstOrDefault(entry =>
+        {
+            var normalized = entry.FullName.Replace('\\', '/').TrimStart('/');
+            return normalized.EndsWith("StreamingAssets/ApkToUnity/DO_NOT_EXTRACT", StringComparison.OrdinalIgnoreCase)
+                || normalized.Equals("ApkToUnity/DO_NOT_EXTRACT", StringComparison.OrdinalIgnoreCase);
+        });
+        if (protectionMarker is not null)
+            throw new InvalidDataException("Extraction blocked: this Unity application includes the ApkToUnity Protection SDK and its developer has disabled extraction.");
+
+        Directory.CreateDirectory(fullDestination);
         Directory.CreateDirectory(extractedRoot);
 
         int count = 0;
@@ -46,7 +57,6 @@ public static class ApkExtractor
         var findings = new List<string>();
         var seenPaths = new HashSet<string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
 
-        using (var archive = ZipFile.OpenRead(apkPath))
         {
             var files = archive.Entries.Where(e => !string.IsNullOrEmpty(e.Name)).ToArray();
             long totalBytes = files.Sum(e => e.Length);
