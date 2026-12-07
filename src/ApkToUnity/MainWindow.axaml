@@ -1,39 +1,44 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ApkToUnity.MainWindow" Width="1040" Height="760" MinWidth="820" MinHeight="620" Title="APK to Unity — Beta 1">
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ApkToUnity.MainWindow" Width="1080" Height="820" MinWidth="850" MinHeight="680" Title="APK to Unity — Beta 1">
   <Grid RowDefinitions="Auto,*,Auto" Margin="30">
     <StackPanel Spacing="7">
       <TextBlock Text="APK TO UNITY  /  BETA 1" FontSize="12" FontWeight="Bold" Foreground="#8CA8F4" />
       <TextBlock Text="Unity APK Workbench" FontSize="32" FontWeight="Bold" />
-      <TextBlock Text="Unpack Android packages, identify Unity game data, and prepare it for asset conversion." Foreground="#A7B2C4" FontSize="14" />
+      <TextBlock Text="Unpack APKs and export editable Unity projects plus portable assets." Foreground="#A7B2C4" FontSize="14" />
     </StackPanel>
     <Border Grid.Row="1" Background="#171D29" CornerRadius="16" Padding="22" Margin="0,24,0,18">
-      <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="13">
-        <TextBlock Text="1  /  SOURCE PACKAGE" FontSize="12" FontWeight="Bold" Foreground="#9AA9BF" />
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*,Auto" RowSpacing="11">
+        <TextBlock Text="1  /  SOURCE APK" FontSize="12" FontWeight="Bold" Foreground="#9AA9BF" />
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
           <TextBox x:Name="ApkPathBox" Watermark="Choose an Android .apk file…" VerticalContentAlignment="Center" />
-          <Button Grid.Column="1" Content="Browse files" Click="BrowseApk_Click" />
+          <Button Grid.Column="1" Content="Browse APK" Click="BrowseApk_Click" />
         </Grid>
-        <TextBlock Grid.Row="2" Text="2  /  DESTINATION" FontSize="12" FontWeight="Bold" Foreground="#9AA9BF" />
+        <TextBlock Grid.Row="2" Text="2  /  ASSETRIPPER ENGINE" FontSize="12" FontWeight="Bold" Foreground="#9AA9BF" />
         <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="10">
-          <TextBox x:Name="OutputPathBox" Watermark="Choose an output folder…" VerticalContentAlignment="Center" />
+          <TextBox x:Name="AssetRipperPathBox" Watermark="Select the AssetRipper executable…" VerticalContentAlignment="Center" />
+          <Button Grid.Column="1" Content="Browse engine" Click="BrowseAssetRipper_Click" />
+        </Grid>
+        <TextBlock Grid.Row="4" Text="3  /  OUTPUT FOLDER" FontSize="12" FontWeight="Bold" Foreground="#9AA9BF" />
+        <Grid Grid.Row="5" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <TextBox x:Name="OutputPathBox" Watermark="Choose where the project and assets should be saved…" VerticalContentAlignment="Center" />
           <Button Grid.Column="1" Content="Browse folder" Click="BrowseOutput_Click" />
         </Grid>
-        <Border Grid.Row="4" Background="#10151F" CornerRadius="11" Padding="16">
+        <Border Grid.Row="6" Background="#10151F" CornerRadius="11" Padding="16">
           <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
-            <TextBlock Text="ACTIVITY" FontWeight="Bold" FontSize="12" Foreground="#9AA9BF" />
-            <TextBlock Grid.Row="1" x:Name="StatusText" Text="Ready — select an APK package to begin." TextWrapping="Wrap" />
+            <TextBlock Text="EXPORT ACTIVITY" FontWeight="Bold" FontSize="12" Foreground="#9AA9BF" />
+            <TextBlock Grid.Row="1" x:Name="StatusText" Text="Ready — choose an APK and AssetRipper executable." TextWrapping="Wrap" />
             <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
               <TextBlock x:Name="DetailsText" TextWrapping="Wrap" Foreground="#A7B2C4" />
             </ScrollViewer>
             <ProgressBar Grid.Row="3" x:Name="Progress" IsIndeterminate="False" VerticalAlignment="Center" Height="7" />
           </Grid>
         </Border>
-        <Grid Grid.Row="5" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="9">
-          <Button Grid.Column="1" x:Name="OpenUnityButton" Content="Open Unity Data" IsEnabled="False" Click="OpenUnity_Click" />
+        <Grid Grid.Row="7" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="9">
+          <Button Grid.Column="1" x:Name="OpenUnityButton" Content="Open Unity project" IsEnabled="False" Click="OpenUnity_Click" />
           <Button Grid.Column="2" x:Name="OpenFolderButton" Content="Open output" IsEnabled="False" Click="OpenFolder_Click" />
-          <Button Grid.Column="3" x:Name="ExtractButton" Content="Unpack APK" Click="Extract_Click" Background="#5579E8" Foreground="White" />
+          <Button Grid.Column="3" x:Name="ExtractButton" Content="Unpack + Export" Click="Extract_Click" Background="#5579E8" Foreground="White" />
         </Grid>
       </Grid>
     </Border>
-    <TextBlock Grid.Row="2" Text="Beta 1 extracts APK files and detects Unity data. It does not yet convert assets into FBX, textures, scenes, or prefabs." FontSize="11" Foreground="#7F8CA1" TextWrapping="Wrap" />
+    <TextBlock Grid.Row="2" Text="Requires the separate AssetRipper application. Exports a Unity project, PNG/WAV-compatible primary assets, and OBJ meshes converted from exported GLB files. Results vary by game and Unity version." FontSize="11" Foreground="#7F8CA1" TextWrapping="Wrap" />
   </Grid>
 </Window>
