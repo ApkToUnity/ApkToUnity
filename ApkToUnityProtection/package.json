@@ -1,0 +1,10 @@
+{
+  "name": "com.apktounity.protection",
+  "version": "1.0.0",
+  "displayName": "ApkToUnity Protection",
+  "description": "Adds a build marker that the official ApkToUnity desktop application recognizes and blocks before extracting the APK.",
+  "unity": "2020.3",
+  "author": {
+    "name": "ApkToUnity"
+  }
+}
