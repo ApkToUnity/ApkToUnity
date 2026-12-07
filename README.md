@@ -91,6 +91,18 @@ Your-Export/
 
 The exact folder structure and file types depend on the game and AssetRipper's export results.
 
+## Supported Unity versions
+
+APK to Unity uses AssetRipper to read and export Unity game data. According to the
+[official AssetRipper documentation](https://github.com/AssetRipper/AssetRipper),
+AssetRipper supports Unity versions **3.5.0 through 6000.4.X**.
+
+This is the supported source-version range of AssetRipper, not a guarantee that
+every game or every asset from every version will export perfectly. Compatibility
+and recovery quality vary by Unity version, game build, file format, and the
+AssetRipper release you install. APK to Unity Beta 1.0.0 has not been individually
+tested against every Unity version in that range.
+
 ## Script extraction explained
 
 APK to Unity extracts script-related files that are actually present in the APK. Extracting compiled files is not the same as recovering original source code.
