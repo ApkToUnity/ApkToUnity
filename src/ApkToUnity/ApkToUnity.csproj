@@ -9,6 +9,7 @@
     <ApplicationIcon Condition="'$(OS)' == 'Windows_NT' and Exists('icon.ico')">icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <AvaloniaResource Include="icon.ico" />
     <PackageReference Include="Avalonia" Version="11.3.9" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.9" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.9" />
