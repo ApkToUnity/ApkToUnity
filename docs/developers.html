@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="ApkToUnity Developer Mode: app integration API plans and Unity extraction protection SDK.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<title>Developer Mode — ApkToUnity</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#263752;--muted:#9aaac3;--text:#f1f5ff;--blue:#7898ff;--purple:#9a83ff;--green:#8dd8b2;--amber:#f2c47b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#293d71 0,transparent 52%),var(--bg);color:var(--text);font:15px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:1050px;margin:auto;padding:0 24px 65px}.nav{height:76px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #26375280}.nav img{width:39px;height:39px}.nav a{margin-left:auto;color:#c7d5f0;text-decoration:none;font-size:13px}.hero{text-align:center;padding:82px 10px 55px}.eyebrow{font-size:11px;letter-spacing:.2em;color:#b5c3ff;font-weight:850}.hero h1{font-size:clamp(40px,7vw,65px);line-height:1.05;letter-spacing:-.05em;margin:15px 0}.hero p{max-width:700px;margin:auto;color:var(--muted);font-size:16px}.section{margin-top:24px}.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#14223a,#0e1727);padding:26px}.panel h2{font-size:23px;margin:0 0 8px}.panel h3{font-size:16px;margin:20px 0 5px}.panel p,.panel li{color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.status{display:inline-block;border:1px solid #80633b;background:#302516;color:#ffdda8;border-radius:30px;padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.07em}.status.ready{border-color:#3b705c;background:#132c27;color:#a9ebca}pre{overflow:auto;background:#080e19;border:1px solid #263752;border-radius:11px;padding:16px;color:#d6e2ff;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}.btn{display:inline-block;padding:10px 15px;border:1px solid #526b9c;background:#263b69;border-radius:9px;color:white;text-decoration:none;font-weight:800;font-size:13px}.warning{border-color:#705d39;background:#241f17}.warning p{color:#e4d3b3}.footer{border-top:1px solid var(--line);margin-top:60px;padding-top:22px;color:#8495b0;font-size:12px}.footer a{color:#c2d1ef}@media(max-width:700px){.grid{grid-template-columns:1fr}.hero{padding:60px 2px 40px}.panel{padding:20px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="nav"><img src="./favicon.svg" alt="ApkToUnity"><strong>ApkToUnity Developer Mode</strong><a href="./index.html">← Back to website</a></header>
+<section class="hero"><div class="eyebrow">BUILD WITH APKTOUNITY</div><h1>Developer Mode</h1><p>Integrate ApkToUnity into your own software, or mark your Unity builds as protected so the official ApkToUnity app refuses to extract them.</p></section>
+<section class="section grid">
+<article class="panel"><span class="status">IN DEVELOPMENT</span><h2>ApkToUnity Integration API</h2><p>Use ApkToUnity's extraction and export engine inside your own desktop application or workflow. The public integration API is not released yet; there is no live hosted endpoint or API key to use today.</p><h3>Planned integration shape</h3><pre>// Planned .NET API — not available in Beta 1
+var result = await ApkToUnity.ExportAsync(
+    apkPath: "game.apk",
+    assetRipperPath: "AssetRipper",
+    outputDirectory: "UnityExport");</pre><p>The intended API will run locally on the developer's computer. APK files should not need to be uploaded to a hosted service.</p></article>
+<article class="panel"><span class="status ready">AVAILABLE IN THIS REPOSITORY</span><h2>Unity Protection SDK</h2><p>Add the package to your Unity project. Every build receives a protection marker in StreamingAssets. The official ApkToUnity desktop app detects it and blocks extraction before unpacking any APK contents.</p><h3>Install</h3><ol><li>Download the <code>ApkToUnityProtection</code> folder from the repository.</li><li>In Unity Package Manager, choose <b>+ → Add package from disk...</b>.</li><li>Select the package's <code>package.json</code>.</li><li>Build your Unity app normally. No component or runtime setup is needed.</li></ol><a class="btn" href="https://github.com/ApkToUnity/ApkToUnity/tree/main/ApkToUnityProtection">Get the Protection SDK</a></article>
+</section>
+<section class="section panel"><h2>What happens when someone selects a protected APK?</h2><ol><li>ApkToUnity checks the APK archive for the SDK's protection marker.</li><li>If the marker exists, ApkToUnity stops immediately.</li><li>No APK entries are extracted and no AssetRipper export is started.</li><li>The app displays an extraction-blocked error explaining that the developer disabled extraction.</li></ol></section>
+<section class="section panel warning"><h2>Security limitation — read this</h2><p>The marker makes the official ApkToUnity application respect the developer's opt-out. It cannot force every third-party, modified, or older tool to respect the marker. APK files are user-accessible archives, so a determined person can remove or ignore a marker. This is not DRM, encryption, or tamper-proof protection. Keep sensitive assets off client devices and use server-side authorization where appropriate.</p></section>
+<footer class="footer">APKTOUNITY DEVELOPER MODE · <a href="./index.html">Home</a> · <a href="./support.html">Support</a> · <a href="https://github.com/ApkToUnity/ApkToUnity">GitHub</a></footer>
+</main></body></html>
