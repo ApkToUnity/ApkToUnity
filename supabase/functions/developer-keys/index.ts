@@ -21,7 +21,7 @@ async function sha256(value: string): Promise<string> {
 function randomSecret(prefix: string): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const encoded = btoa(String.fromCharCode(...bytes))
-    .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
   return prefix + encoded;
 }
 
