@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Contact APK to Unity support. Submit a question or report a problem with your export.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<title>Contact Support — APK to Unity</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#2a3b56;--muted:#9aaac3;--text:#f1f5ff;--blue:#7898ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#293d71 0,transparent 52%),var(--bg);color:var(--text);font:15px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:850px;margin:auto;padding:24px 20px 60px}.nav{display:flex;align-items:center;gap:12px;padding:8px 0 24px;border-bottom:1px solid var(--line)}.nav img{width:38px;height:38px}.nav a{color:#c3d1ef;text-decoration:none}.nav strong{font-size:16px}.nav .back{margin-left:auto;font-size:13px;color:var(--muted)}main{max-width:650px;margin:58px auto}.eyebrow{color:#a9baff;font-size:11px;font-weight:850;letter-spacing:.2em}h1{font-size:clamp(34px,6vw,48px);letter-spacing:-.05em;line-height:1.1;margin:10px 0}.intro{color:var(--muted);margin:0 0 25px}.panel{padding:25px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#152238,#0e1625)}label{display:block;font-size:13px;font-weight:750;margin:15px 0 6px}input,select,textarea{width:100%;padding:12px 13px;border:1px solid #405477;border-radius:9px;background:#0a1220;color:var(--text);font:inherit}textarea{min-height:170px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #7898ff80;border-color:var(--blue)}.hint{font-size:11px;color:var(--muted);margin:5px 0 0}.submit{width:100%;margin-top:20px;padding:13px;border:1px solid #6d88cb;border-radius:10px;background:#2b4478;color:white;font:inherit;font-weight:850;cursor:pointer}.submit:disabled{opacity:.55;cursor:wait}.status{min-height:24px;margin-top:13px;font-size:13px;color:#b8c8e6}.status.error{color:#ffaaa8}.status.success{color:#9ce4bc}.privacy{font-size:11px;color:var(--muted);margin-top:14px}.privacy a{color:#c6d5ff}.foot{text-align:center;color:#7486a2;font-size:12px;margin-top:35px}.trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}@media(max-width:560px){.panel{padding:18px}main{margin:38px auto}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="nav"><a href="./index.html"><img src="./favicon.svg" alt="APK to Unity"></a><strong>APK to Unity</strong><a class="back" href="./index.html">Back to website</a></header>
+<main>
+<div class="eyebrow">SUPPORT DESK</div>
+<h1>How can we help?</h1>
+<p class="intro">Send a question, report a bug, or ask for help with an APK export. Include your operating system and the step where the issue happened. Please do not attach APKs, passwords, license keys, or private files.</p>
+<section class="panel">
+<form id="support-form">
+  <label for="name">Name</label><input id="name" name="name" maxlength="80" autocomplete="name" required>
+  <label for="email">Email address</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+  <label for="category">What do you need help with?</label>
+  <select id="category" name="category" required>
+    <option value="installation">Installation or launch</option>
+    <option value="extraction">APK extraction or export</option>
+    <option value="asset-ripper">AssetRipper setup</option>
+    <option value="bug-report">Bug report</option>
+    <option value="other">Something else</option>
+  </select>
+  <label for="subject">Subject</label><input id="subject" name="subject" maxlength="120" minlength="3" required>
+  <label for="message">Message</label><textarea id="message" name="message" minlength="20" maxlength="5000" placeholder="Tell us what happened, what you expected, and which platform you use." required></textarea>
+  <div class="trap" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+  <button class="submit" id="submit-button" type="submit">Send support request</button>
+  <div class="status" id="form-status" role="status" aria-live="polite"></div>
+  <p class="privacy">By submitting, you agree that your details and message may be stored to handle your request. See the <a href="./privacy.html">Privacy Policy</a> and <a href="./terms.html">Terms of Service</a>.</p>
+</form>
+</section>
+<p class="foot">Support requests are stored securely in the APK to Unity Supabase database. This form creates a ticket; it does not send an email or promise an immediate reply.</p>
+</main>
+</div>
+<script>
+(() => {
+  const SUPABASE_URL = "https://vjrvchzbobpvnrikictu.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ADHNU1_DWHUxykbvneWqaA_DtzuacPB";
+  const form = document.getElementById("support-form");
+  const button = document.getElementById("submit-button");
+  const status = document.getElementById("form-status");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    if (document.getElementById("website").value.trim() !== "") {
+      status.textContent = "Your request could not be submitted.";
+      status.className = "status error";
+      return;
+    }
+
+    const payload = {
+      name: document.getElementById("name").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      category: document.getElementById("category").value,
+      subject: document.getElementById("subject").value.trim(),
+      message: document.getElementById("message").value.trim()
+    };
+
+    button.disabled = true;
+    button.textContent = "Sending…";
+    status.textContent = "Submitting your support request…";
+    status.className = "status";
+
+    try {
+      const response = await fetch(SUPABASE_URL + "/rest/v1/support_tickets", {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        console.error("Support submission failed:", response.status, detail);
+        throw new Error("The support service could not accept the request.");
+      }
+      form.reset();
+      status.textContent = "Your support request was submitted. Thank you.";
+      status.className = "status success";
+    } catch (error) {
+      status.textContent = "We couldn't submit your request. Please try again later.";
+      status.className = "status error";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Send support request";
+    }
+  });
+})();
+</script>
+</body>
+</html>
