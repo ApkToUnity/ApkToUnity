@@ -47,51 +47,16 @@ jobs:
         run: dotnet restore ApkToUnity.sln
       - name: Publish
         run: dotnet publish src/ApkToUnity/ApkToUnity.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
-      - name: Capture Windows app screenshot
-        if: runner.os == 'Windows'
-        shell: pwsh
+      - name: Capture desktop UI preview for developers
+        if: runner.os == 'Windows' || runner.os == 'macOS'
         continue-on-error: true
+        shell: pwsh
         run: |
           New-Item -ItemType Directory -Force screenshots | Out-Null
-          $app = Start-Process -FilePath "$PWD/publish/ApkToUnity.exe" -PassThru
-          Start-Sleep -Seconds 12
-          Add-Type @'
-          using System;
-          using System.Runtime.InteropServices;
-          public class WindowShot {
-            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
-            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
-            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
-          }
-          '@
-          $app.Refresh()
-          if ($app.MainWindowHandle -eq [IntPtr]::Zero) { throw "The app did not expose a window handle." }
-          [WindowShot]::ShowWindow($app.MainWindowHandle, 3) | Out-Null
-          [WindowShot]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
-          Start-Sleep -Seconds 2
-          $rect = New-Object WindowShot+RECT
-          [WindowShot]::GetWindowRect($app.MainWindowHandle, [ref]$rect) | Out-Null
-          $width = $rect.Right - $rect.Left
-          $height = $rect.Bottom - $rect.Top
-          if ($width -lt 200 -or $height -lt 200) { throw "App window has invalid dimensions." }
-          Add-Type -AssemblyName System.Drawing
-          $bitmap = New-Object System.Drawing.Bitmap($width, $height)
-          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-          $graphics.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bitmap.Size)
-          $bitmap.Save("$PWD/screenshots/windows.png", [System.Drawing.Imaging.ImageFormat]::Png)
-          $graphics.Dispose(); $bitmap.Dispose()
-          Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
-      - name: Capture macOS app screenshot
-        if: runner.os == 'macOS'
-        continue-on-error: true
-        run: |
-          mkdir -p screenshots
-          ./publish/ApkToUnity > /tmp/apk-to-unity-ui.log 2>&1 &
-          APP_PID=$!
-          sleep 15
-          screencapture -x screenshots/macos.png || true
-          kill "$APP_PID" 2>/dev/null || true
+          npx --yes playwright install chromium
+          $html = (Resolve-Path "src/ApkToUnity/Assets/index.html").Path
+          $uri = ([System.Uri]::new($html)).AbsoluteUri
+          npx --yes playwright screenshot --viewport-size="1440,1000" $uri "screenshots/${{ matrix.rid }}.png"
       - name: Package Windows
         if: runner.os == 'Windows'
         shell: pwsh
