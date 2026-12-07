@@ -28,40 +28,37 @@ Console.WriteLine(result.Export.UnityProjectDirectory);</pre><p>Clone the reposi
 <article class="panel"><span class="status ready">AVAILABLE IN THIS REPOSITORY</span><h2>Unity Protection SDK</h2><p>Add the package to your Unity project. Every build receives a protection marker in StreamingAssets. The official ApkToUnity desktop app detects it and blocks extraction before unpacking any APK contents.</p><h3>Install</h3><ol><li>Download the <code>ApkToUnityProtection</code> folder from the repository.</li><li>In Unity Package Manager, choose <b>+ → Add package from disk...</b>.</li><li>Select the package's <code>package.json</code>.</li><li>Build your Unity app normally. No component or runtime setup is needed.</li></ol><a class="btn" href="https://github.com/ApkToUnity/ApkToUnity/tree/main/ApkToUnityProtection">Get the Protection SDK</a></article>
 </section>
 
+
 <section class="section panel" id="api-keys">
   <h2>Your app's API keys</h2>
-  <p>Create a key for the app you are developing. The key belongs to you as its developer. Your app uses it when integrating with ApkToUnity; people using your app should not need to create their own ApkToUnity key.</p>
-  <div id="auth-panel">
-    <p>Sign in with your developer email to manage your keys.</p>
-    <form id="signin-form">
-      <label for="dev-email">Developer email</label>
-      <input id="dev-email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
-      <button class="btn" type="submit">Send sign-in link</button>
-    </form>
-    <p id="auth-message" aria-live="polite"></p>
+  <p>Create an API key for your own app without an account or email sign-in. You will receive a separate management secret. Save both securely; the management secret lets you view the key's status or revoke it later. People using your app do not need either secret.</p>
+  <form id="create-key-form">
+    <label for="key-name">App / integration name</label>
+    <input id="key-name" type="text" required minlength="1" maxlength="80" placeholder="My Unity tool">
+    <button class="btn" type="submit">Create API key</button>
+  </form>
+  <p id="key-message" aria-live="polite"></p>
+  <div id="new-key" hidden>
+    <strong>Your API key — copy it now</strong>
+    <pre id="new-key-value"></pre>
+    <button class="btn" id="copy-key" type="button">Copy API key</button>
+    <strong>Your management secret — save this separately</strong>
+    <pre id="management-secret-value"></pre>
+    <button class="btn" id="copy-management-secret" type="button">Copy management secret</button>
+    <p>Both values are shown once. Never publish either value in browser code or a public repository. If you lose the management secret, you cannot manage or revoke this key from this page.</p>
   </div>
-  <div id="key-panel" hidden>
-    <p id="signed-in-as"></p>
-    <form id="create-key-form">
-      <label for="key-name">App / integration name</label>
-      <input id="key-name" type="text" required minlength="1" maxlength="80" placeholder="My Unity tool">
-      <button class="btn" type="submit">Create API key</button>
-    </form>
-    <p id="key-message" aria-live="polite"></p>
-    <div id="new-key" hidden>
-      <strong>Your new API key — copy it now</strong>
-      <pre id="new-key-value"></pre>
-      <button class="btn" id="copy-key" type="button">Copy key</button>
-      <p>This full key is shown once. Store it in your app's secure configuration. Never commit it to a public repository or expose it in browser-side code.</p>
-    </div>
-    <h3>Keys you created</h3>
-    <div id="key-list"></div>
-    <button class="btn" id="signout" type="button">Sign out</button>
-  </div>
+  <h3>Manage an existing key</h3>
+  <p>Paste the management secret you saved when creating the key.</p>
+  <form id="manage-key-form">
+    <label for="management-secret">Management secret</label>
+    <input id="management-secret" type="password" required autocomplete="off" placeholder="atu_manage_…">
+    <button class="btn" type="submit">Find my key</button>
+  </form>
+  <div id="key-list"></div>
 </section>
 <style>
 #api-keys label{display:block;margin:12px 0 5px;color:#c7d5f0;font-size:13px}
-#api-keys input{display:block;width:100%;max-width:460px;padding:11px;border:1px solid #405577;border-radius:8px;background:#080e19;color:#f1f5ff;margin-bottom:12px}
+#api-keys input{display:block;width:100%;max-width:520px;padding:11px;border:1px solid #405577;border-radius:8px;background:#080e19;color:#f1f5ff;margin-bottom:12px}
 #api-keys button{cursor:pointer;margin:5px 6px 5px 0}
 #key-list .key-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #263752;padding:12px 0;flex-wrap:wrap}
 #key-list small{display:block;color:#9aaac3}
@@ -69,93 +66,97 @@ Console.WriteLine(result.Export.UnityProjectDirectory);</pre><p>Clone the reposi
 </style>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const SUPABASE_URL = "https://vjrvchzbobpvnrikictu.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ADHNU1_DWHUxykbvneWqaA_DtzuacPB";
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabase = createClient(
+  "https://vjrvchzbobpvnrikictu.supabase.co",
+  "sb_publishable_ADHNU1_DWHUxykbvneWqaA_DtzuacPB"
+);
 const $ = (id) => document.getElementById(id);
-const authPanel = $("auth-panel");
-const keyPanel = $("key-panel");
-const authMessage = $("auth-message");
-const keyMessage = $("key-message");
 let shownKey = "";
+let shownManagementSecret = "";
+let currentManagementSecret = "";
 
-async function refreshKeys() {
-  const { data, error } = await supabase.functions.invoke("developer-keys", { body: { action: "list" } });
-  if (error) { keyMessage.textContent = "Could not load keys. " + error.message; return; }
+async function callKeyService(payload) {
+  const { data, error } = await supabase.functions.invoke("developer-keys", { body: payload });
+  if (error) throw new Error(error.message);
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+
+function renderKey(key) {
   $("key-list").replaceChildren();
-  for (const key of data.apiKeys ?? []) {
-    const row = document.createElement("div");
-    row.className = "key-row";
-    const info = document.createElement("div");
-    const title = document.createElement("strong");
-    title.textContent = key.name;
-    const meta = document.createElement("small");
-    meta.textContent = key.key_prefix + "… · " + (key.revoked_at ? "Revoked" : "Active") + " · Created " + new Date(key.created_at).toLocaleString();
-    info.append(title, meta);
-    row.append(info);
-    if (!key.revoked_at) {
-      const revoke = document.createElement("button");
-      revoke.className = "btn";
-      revoke.type = "button";
-      revoke.textContent = "Revoke";
-      revoke.addEventListener("click", async () => {
-        if (!confirm("Revoke this key? Apps using it will lose access once key validation is enabled.")) return;
-        const { error: revokeError } = await supabase.functions.invoke("developer-keys", { body: { action: "revoke", keyId: key.id } });
-        keyMessage.textContent = revokeError ? "Could not revoke key: " + revokeError.message : "API key revoked.";
-        await refreshKeys();
-      });
-      row.append(revoke);
-    }
-    $("key-list").append(row);
+  const row = document.createElement("div");
+  row.className = "key-row";
+  const info = document.createElement("div");
+  const title = document.createElement("strong");
+  title.textContent = key.name;
+  const meta = document.createElement("small");
+  meta.textContent = key.key_prefix + "… · " + (key.revoked_at ? "Revoked" : "Active") + " · Created " + new Date(key.created_at).toLocaleString();
+  info.append(title, meta);
+  row.append(info);
+  if (!key.revoked_at) {
+    const revoke = document.createElement("button");
+    revoke.className = "btn";
+    revoke.type = "button";
+    revoke.textContent = "Revoke key";
+    revoke.addEventListener("click", async () => {
+      if (!confirm("Revoke this API key? This cannot be undone.")) return;
+      try {
+        await callKeyService({ action: "revoke", managementSecret: currentManagementSecret });
+        $("key-message").textContent = "API key revoked.";
+        await loadManagedKey();
+      } catch (error) { $("key-message").textContent = "Could not revoke key: " + error.message; }
+    });
+    row.append(revoke);
   }
-  if (!data.apiKeys?.length) $("key-list").textContent = "You have not created any API keys yet.";
+  $("key-list").append(row);
 }
 
-async function updateAuth(session) {
-  authPanel.hidden = !!session;
-  keyPanel.hidden = !session;
-  if (session) {
-    $("signed-in-as").textContent = "Signed in as " + (session.user.email ?? "developer");
-    await refreshKeys();
-  }
+async function loadManagedKey() {
+  const result = await callKeyService({ action: "list", managementSecret: currentManagementSecret });
+  if (!result.apiKeys?.length) throw new Error("No key found.");
+  renderKey(result.apiKeys[0]);
 }
-$("signin-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  authMessage.textContent = "Sending sign-in link…";
-  const email = $("dev-email").value.trim();
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: location.href.split("#")[0] }
-  });
-  authMessage.textContent = error ? error.message : "Check your email for a sign-in link.";
-});
+
 $("create-key-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  keyMessage.textContent = "Creating key…";
-  const name = $("key-name").value.trim();
-  const { data, error } = await supabase.functions.invoke("developer-keys", { body: { action: "create", name } });
-  if (error) { keyMessage.textContent = "Could not create key: " + error.message; return; }
-  shownKey = data.key;
-  $("new-key-value").textContent = shownKey;
-  $("new-key").hidden = false;
-  keyMessage.textContent = "Key created. Copy it now; the full value will not be shown again.";
-  $("key-name").value = "";
-  await refreshKeys();
-});
-$("copy-key").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(shownKey); keyMessage.textContent = "API key copied."; }
-  catch { keyMessage.textContent = "Copy failed. Select and copy the key manually."; }
-});
-$("signout").addEventListener("click", async () => {
-  await supabase.auth.signOut();
+  $("key-message").textContent = "Creating API key…";
   $("new-key").hidden = true;
-  shownKey = "";
+  try {
+    const result = await callKeyService({ action: "create", name: $("key-name").value.trim() });
+    shownKey = result.key;
+    shownManagementSecret = result.managementSecret;
+    $("new-key-value").textContent = shownKey;
+    $("management-secret-value").textContent = shownManagementSecret;
+    $("new-key").hidden = false;
+    $("key-name").value = "";
+    currentManagementSecret = shownManagementSecret;
+    $("management-secret").value = currentManagementSecret;
+    $("key-message").textContent = "Created. Save both secrets now; they cannot be displayed again.";
+    await loadManagedKey();
+  } catch (error) { $("key-message").textContent = "Could not create key: " + error.message; }
 });
-supabase.auth.onAuthStateChange((_event, session) => { void updateAuth(session); });
-const { data: { session } } = await supabase.auth.getSession();
-await updateAuth(session);
+
+$("manage-key-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  currentManagementSecret = $("management-secret").value.trim();
+  $("key-message").textContent = "Checking management secret…";
+  try {
+    await loadManagedKey();
+    $("key-message").textContent = "Key loaded.";
+  } catch (error) { $("key-list").replaceChildren(); $("key-message").textContent = error.message; }
+});
+
+$("copy-key").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(shownKey); $("key-message").textContent = "API key copied."; }
+  catch { $("key-message").textContent = "Copy failed. Select and copy the key manually."; }
+});
+$("copy-management-secret").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(shownManagementSecret); $("key-message").textContent = "Management secret copied."; }
+  catch { $("key-message").textContent = "Copy failed. Select and copy the secret manually."; }
+});
 </script>
-\n<section class="section panel"><h2>What happens when someone selects a protected APK?</h2><ol><li>ApkToUnity checks the APK archive for the SDK's protection marker.</li><li>If the marker exists, ApkToUnity stops immediately.</li><li>No APK entries are extracted and no AssetRipper export is started.</li><li>The app displays an extraction-blocked error explaining that the developer disabled extraction.</li></ol></section>
+
+<section class="section panel"><h2>What happens when someone selects a protected APK?</h2><ol><li>ApkToUnity checks the APK archive for the SDK's protection marker.</li><li>If the marker exists, ApkToUnity stops immediately.</li><li>No APK entries are extracted and no AssetRipper export is started.</li><li>The app displays an extraction-blocked error explaining that the developer disabled extraction.</li></ol></section>
 <section class="section panel warning"><h2>Security limitation — read this</h2><p>The marker makes the official ApkToUnity application respect the developer's opt-out. It cannot force every third-party, modified, or older tool to respect the marker. APK files are user-accessible archives, so a determined person can remove or ignore a marker. This is not DRM, encryption, or tamper-proof protection. Keep sensitive assets off client devices and use server-side authorization where appropriate.</p></section>
 <footer class="footer">APKTOUNITY DEVELOPER MODE · <a href="./index.html">Home</a> · <a href="./support.html">Support</a> · <a href="https://github.com/ApkToUnity/ApkToUnity">GitHub</a></footer>
 </main></body></html>
