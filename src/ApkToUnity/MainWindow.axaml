@@ -39,6 +39,9 @@
         </Grid>
       </Grid>
     </Border>
-    <TextBlock Grid.Row="2" Text="Requires the separate AssetRipper application. Exports a Unity project, PNG/WAV-compatible primary assets, and OBJ meshes converted from exported GLB files. Results vary by game and Unity version." FontSize="11" Foreground="#7F8CA1" TextWrapping="Wrap" />
+    <StackPanel Grid.Row="2" Spacing="4">
+      <TextBlock Text="Requires the separate AssetRipper application. Exports a Unity project, PNG/WAV-compatible primary assets, and OBJ meshes converted from exported GLB files. Results vary by game and Unity version." FontSize="11" Foreground="#7F8CA1" TextWrapping="Wrap" />
+      <TextBlock Text="iOS IPA extraction on macOS: COMING SOON — not available in this beta." FontSize="11" FontWeight="Bold" Foreground="#8CA8F4" />
+    </StackPanel>
   </Grid>
 </Window>
