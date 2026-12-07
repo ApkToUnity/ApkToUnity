@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackageId>ApkToUnity.SDK</PackageId>
+    <Version>1.0.0-beta.1</Version>
+    <Authors>ApkToUnity</Authors>
+    <Description>Local .NET API for APK extraction and AssetRipper Unity project export.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../ApkToUnity/Services/ApkExtractor.cs" Link="Services/ApkExtractor.cs" />
+    <Compile Include="../ApkToUnity/Services/AssetRipperExporter.cs" Link="Services/AssetRipperExporter.cs" />
+  </ItemGroup>
+</Project>
