@@ -13,7 +13,7 @@ with the help of the AssetRipper extraction engine.
 
 [![Beta 1.0.0](https://img.shields.io/badge/Release-Beta%201.0.0-668CF5?style=for-the-badge)](https://github.com/ApkToUnity/ApkToUnity/releases/tag/Beta1.0.0)
 [![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
-[![Windows · Linux · macOS](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20macOS-263858?style=for-the-badge)](https://github.com/ApkToUnity/ApkToUnity/actions)
+[![Windows · Linux · macOS](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20macOS-263858?style=for-the-badge)](https://github.com/ApkToUnity/ApkToUnity/#platfroms)
 [![MIT License](https://img.shields.io/badge/License-MIT-667085?style=for-the-badge)](LICENSE)
 
 [**Download APK to Unity**](https://apktoUnity.github.io/ApkToUnity/) · [**GitHub release**](https://github.com/ApkToUnity/ApkToUnity/releases/tag/Beta1.0.0) · [**AssetRipper releases**](https://github.com/AssetRipper/AssetRipper/releases) · [**MIT License**](LICENSE)
@@ -101,6 +101,18 @@ APK to Unity extracts script-related files that are actually present in the APK.
 
 A separate decompiler may be needed to inspect managed assemblies. Decompiled output may not contain original comments, names, or project structure.
 
+## Platforms
+
+<a id="platfroms"></a>
+
+APK to Unity Beta 1.0.0 provides separate desktop downloads for the three supported operating-system families:
+
+- **Windows x64:** Download the Windows ZIP archive and extract it before launching the application.
+- **macOS Intel x64:** Download the macOS TAR.GZ archive. This build targets Intel Macs; Apple Silicon Macs may need Rosetta. A native Apple Silicon build is not currently provided.
+- **Linux x64:** Download the Linux TAR.GZ archive. Your distribution may need the WebKitGTK runtime packages for the embedded interface.
+
+All three builds run the same APK extraction and AssetRipper export workflow. The current beta processes Android APK files; macOS IPA support is coming soon.
+
 ## Getting started
 
 ### Requirements
@@ -116,9 +128,9 @@ Choose your platform from the [APK to Unity download page](https://apktoUnity.gi
 
 | Platform | Download |
 | --- | --- |
-| Windows x64 | [APK-to-Unity-Windows-x64.zip](https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-Windows-x64.zip) |
-| macOS Intel x64 | [APK-to-Unity-macOS-x64.tar.gz](https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-macOS-x64.tar.gz) |
-| Linux x64 | [APK-to-Unity-Linux-x64.tar.gz](https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-Linux-x64.tar.gz) |
+| [Windows x64](https://github.com/ApkToUnity/ApkToUnity/#platfroms) | [APK-to-Unity-Windows-x64.zip](https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-Windows-x64.zip) |
+| [macOS Intel x64](https://github.com/ApkToUnity/ApkToUnity/#platfroms) | [APK-to-Unity-macOS-x64.tar.gz](https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-macOS-x64.tar.gz) |
+| [Linux x64](https://github.com/ApkToUnity/ApkToUnity/#platfroms) | [APK-to-Unity-Linux-x64.tar.gz](https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-Linux-x64.tar.gz) |
 
 The macOS download targets Intel x64. Apple Silicon users may need Rosetta; a native Apple Silicon build is not currently provided.
 
