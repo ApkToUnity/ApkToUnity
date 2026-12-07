@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ApkToUnity.MainWindow" Width="1080" Height="820" MinWidth="850" MinHeight="680" Title="APK to Unity — Beta 1">
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ApkToUnity.MainWindow" Icon="/icon.ico" Width="1080" Height="820" MinWidth="850" MinHeight="680" Title="APK to Unity — Beta 1">
   <Grid RowDefinitions="Auto,*,Auto" Margin="30">
     <StackPanel Spacing="7">
       <TextBlock Text="APK TO UNITY  /  BETA 1" FontSize="12" FontWeight="Bold" Foreground="#8CA8F4" />
