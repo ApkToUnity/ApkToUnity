@@ -16,11 +16,15 @@
 <header class="nav"><img src="./favicon.svg" alt="ApkToUnity"><strong>ApkToUnity Developer Mode</strong><a href="./index.html">← Back to website</a></header>
 <section class="hero"><div class="eyebrow">BUILD WITH APKTOUNITY</div><h1>Developer Mode</h1><p>Integrate ApkToUnity into your own software, or mark your Unity builds as protected so the official ApkToUnity app refuses to extract them.</p></section>
 <section class="section grid">
-<article class="panel"><span class="status">IN DEVELOPMENT</span><h2>ApkToUnity Integration API</h2><p>Use ApkToUnity's extraction and export engine inside your own desktop application or workflow. The public integration API is not released yet; there is no live hosted endpoint or API key to use today.</p><h3>Planned integration shape</h3><pre>// Planned .NET API — not available in Beta 1
-var result = await ApkToUnity.ExportAsync(
+<article class="panel"><span class="status ready">AVAILABLE — .NET SDK</span><h2>ApkToUnity Integration API</h2><p>Reference the local .NET SDK from your own .NET app to run APK extraction and Unity project export without sending APK files to a server. AssetRipper is still installed separately.</p><h3>Add a project reference</h3><pre>&lt;ProjectReference Include="path/to/ApkToUnity.SDK.csproj" /&gt;</pre><h3>Call the API</h3><pre>using ApkToUnity.SDK;
+
+var client = new ApkToUnityClient();
+var result = await client.ExportUnityProjectAsync(
     apkPath: "game.apk",
-    assetRipperPath: "AssetRipper",
-    outputDirectory: "UnityExport");</pre><p>The intended API will run locally on the developer's computer. APK files should not need to be uploaded to a hosted service.</p></article>
+    assetRipperExecutablePath: "AssetRipper",
+    outputDirectory: "UnityExport");
+
+Console.WriteLine(result.Export.UnityProjectDirectory);</pre><p>Clone the repository and reference <code>src/ApkToUnity.SDK/ApkToUnity.SDK.csproj</code>. This is an in-process .NET API, not a hosted REST endpoint or published NuGet package yet.</p><a class="btn" href="https://github.com/ApkToUnity/ApkToUnity/tree/main/src/ApkToUnity.SDK">View .NET SDK source</a></article>
 <article class="panel"><span class="status ready">AVAILABLE IN THIS REPOSITORY</span><h2>Unity Protection SDK</h2><p>Add the package to your Unity project. Every build receives a protection marker in StreamingAssets. The official ApkToUnity desktop app detects it and blocks extraction before unpacking any APK contents.</p><h3>Install</h3><ol><li>Download the <code>ApkToUnityProtection</code> folder from the repository.</li><li>In Unity Package Manager, choose <b>+ → Add package from disk...</b>.</li><li>Select the package's <code>package.json</code>.</li><li>Build your Unity app normally. No component or runtime setup is needed.</li></ol><a class="btn" href="https://github.com/ApkToUnity/ApkToUnity/tree/main/ApkToUnityProtection">Get the Protection SDK</a></article>
 </section>
 <section class="section panel"><h2>What happens when someone selects a protected APK?</h2><ol><li>ApkToUnity checks the APK archive for the SDK's protection marker.</li><li>If the marker exists, ApkToUnity stops immediately.</li><li>No APK entries are extracted and no AssetRipper export is started.</li><li>The app displays an extraction-blocked error explaining that the developer disabled extraction.</li></ol></section>
