@@ -1,132 +1,165 @@
 using Avalonia.Controls;
-using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using ApkToUnity.Services;
 using System.Diagnostics;
+using System.Text.Json;
 
 namespace ApkToUnity;
 
 public partial class MainWindow : Window
 {
-    private string? _lastOutput;
-    private string? _lastUnityProject;
-    private CancellationTokenSource? _activeOperation;
+    private string? _apkPath, _enginePath, _outputPath, _lastOutput, _lastUnityProject;
+    private bool _exportRunning;
 
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+        AppWebView.WebMessageReceived += AppWebView_WebMessageReceived;
+        Opened += async (_, _) => await LoadInterfaceAsync();
+    }
 
-    private async void BrowseApk_Click(object? sender, RoutedEventArgs e)
+    private async Task LoadInterfaceAsync()
+    {
+        try
+        {
+            var html = ReadEmbeddedInterface();
+            Directory.CreateDirectory(ErrorReporter.ErrorDirectory);
+            var uiPath = Path.Combine(ErrorReporter.ErrorDirectory, "index.html");
+            await File.WriteAllTextAsync(uiPath, html);
+            AppWebView.Source = new Uri(uiPath);
+        }
+        catch (Exception ex) { await ShowErrorAsync(ex, "Loading the HTML interface"); }
+    }
+
+    private static string ReadEmbeddedInterface()
+    {
+        var assembly = typeof(MainWindow).Assembly;
+        var resource = assembly.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith("Assets.index.html", StringComparison.Ordinal));
+        if (resource is null) throw new FileNotFoundException("The embedded HTML interface resource was not found.");
+        using var stream = assembly.GetManifestResourceStream(resource) ?? throw new FileNotFoundException("The embedded HTML interface could not be opened.");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    private async void AppWebView_WebMessageReceived(object? sender, WebMessageReceivedEventArgs e)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(e.Body);
+            var action = doc.RootElement.GetProperty("action").GetString();
+            switch (action)
+            {
+                case "browseApk": await BrowseApkAsync(); break;
+                case "browseEngine": await BrowseEngineAsync(); break;
+                case "browseOutput": await BrowseOutputAsync(); break;
+                case "startExport": await StartExportAsync(); break;
+                case "openOutput": OpenPath(_lastOutput); break;
+                case "openProject": OpenPath(_lastUnityProject); break;
+            }
+        }
+        catch (Exception ex) { await ShowErrorAsync(ex, "Handling a desktop interface action"); }
+    }
+
+    private async Task BrowseApkAsync()
     {
         var files = await StorageProvider.OpenFilePickerAsync(new()
         {
-            Title = "Select Android APK",
-            AllowMultiple = false,
+            Title = "Select Android APK", AllowMultiple = false,
             FileTypeFilter = new[] { new FilePickerFileType("Android APK") { Patterns = new[] { "*.apk" } } }
         });
         if (files.Count == 0) return;
-        ApkPathBox.Text = files[0].Path.LocalPath;
-        if (string.IsNullOrWhiteSpace(OutputPathBox.Text))
-            OutputPathBox.Text = Path.Combine(Path.GetDirectoryName(files[0].Path.LocalPath)!, Path.GetFileNameWithoutExtension(files[0].Name) + "_UnityExport");
+        _apkPath = files[0].Path.LocalPath;
+        if (string.IsNullOrWhiteSpace(_outputPath))
+            _outputPath = Path.Combine(Path.GetDirectoryName(_apkPath)!, Path.GetFileNameWithoutExtension(files[0].Name) + "_UnityExport");
+        await UpdateUiAsync(new { apk = _apkPath, output = _outputPath });
     }
 
-    private async void BrowseAssetRipper_Click(object? sender, RoutedEventArgs e)
+    private async Task BrowseEngineAsync()
     {
         var files = await StorageProvider.OpenFilePickerAsync(new()
         {
-            Title = "Select AssetRipper executable",
-            AllowMultiple = false,
+            Title = "Select AssetRipper executable", AllowMultiple = false,
             FileTypeFilter = new[] { new FilePickerFileType("Application executable") { Patterns = OperatingSystem.IsWindows() ? new[] { "*.exe" } : new[] { "*" } } }
         });
-        if (files.Count > 0) AssetRipperPathBox.Text = files[0].Path.LocalPath;
+        if (files.Count == 0) return;
+        _enginePath = files[0].Path.LocalPath;
+        await UpdateUiAsync(new { engine = _enginePath });
     }
 
-    private async void BrowseOutput_Click(object? sender, RoutedEventArgs e)
+    private async Task BrowseOutputAsync()
     {
         var folders = await StorageProvider.OpenFolderPickerAsync(new() { Title = "Choose export folder", AllowMultiple = false });
-        if (folders.Count > 0) OutputPathBox.Text = folders[0].Path.LocalPath;
+        if (folders.Count == 0) return;
+        _outputPath = folders[0].Path.LocalPath;
+        await UpdateUiAsync(new { output = _outputPath });
     }
 
-    private async void Extract_Click(object? sender, RoutedEventArgs e)
+    private async Task StartExportAsync()
     {
-        var apk = ApkPathBox.Text?.Trim();
-        var engine = AssetRipperPathBox.Text?.Trim();
-        var output = OutputPathBox.Text?.Trim();
-        if (string.IsNullOrWhiteSpace(apk) || string.IsNullOrWhiteSpace(output) || string.IsNullOrWhiteSpace(engine))
+        if (_exportRunning) return;
+        if (string.IsNullOrWhiteSpace(_apkPath) || string.IsNullOrWhiteSpace(_enginePath) || string.IsNullOrWhiteSpace(_outputPath))
         {
-            StatusText.Text = "Choose an APK, AssetRipper executable, and output folder.";
+            await UpdateUiAsync(new { status = "Complete all three selections first.", state = "error" });
             return;
         }
-        if (!File.Exists(engine))
+        if (!File.Exists(_apkPath))
         {
-            StatusText.Text = "AssetRipper executable was not found. Select its executable file.";
+            await ShowErrorAsync(new FileNotFoundException("The selected APK file could not be found.", _apkPath), "Validating APK input");
+            return;
+        }
+        if (!File.Exists(_enginePath))
+        {
+            await ShowErrorAsync(new FileNotFoundException("The AssetRipper executable could not be found.", _enginePath), "Validating AssetRipper engine");
             return;
         }
 
-        _activeOperation?.Dispose();
-        _activeOperation = new CancellationTokenSource();
-        var token = _activeOperation.Token;
-        ExtractButton.IsEnabled = false;
-        OpenFolderButton.IsEnabled = false;
-        OpenUnityButton.IsEnabled = false;
-        Progress.IsIndeterminate = true;
-        Progress.Value = 0;
-        DetailsText.Text = "";
-
+        _exportRunning = true;
+        await UpdateUiAsync(new { busy = true, progress = 0, status = "Preparing export…", state = "busy", detail = "Checking APK contents and preparing output directories." });
         try
         {
-            var progress = new Progress<string>(message => StatusText.Text = message);
-            var extraction = await ApkExtractor.ExtractAsync(apk, output, progress, token);
+            var progress = new Progress<string>(message => _ = UpdateUiAsync(new { status = message, state = "busy" }));
+            var extraction = await ApkExtractor.ExtractAsync(_apkPath, _outputPath, progress, CancellationToken.None);
             if (extraction.UnityDataDirectory is null)
                 throw new InvalidDataException("The APK was unpacked, but no Unity Data directory was detected. AssetRipper export cannot continue.");
-
-            var export = await AssetRipperExporter.ExportAsync(
-                engine, extraction.OutputDirectory, output, progress, token);
-
-            _lastOutput = output;
+            await UpdateUiAsync(new { progress = 35, detail = "APK unpacked. AssetRipper is exporting the Unity project and primary assets." });
+            var export = await AssetRipperExporter.ExportAsync(_enginePath, extraction.OutputDirectory, _outputPath, progress, CancellationToken.None);
+            _lastOutput = _outputPath;
             _lastUnityProject = export.UnityProjectDirectory;
-            OpenFolderButton.IsEnabled = true;
-            OpenUnityButton.IsEnabled = Directory.Exists(_lastUnityProject);
-            Progress.IsIndeterminate = false;
-            Progress.Value = 100;
-            StatusText.Text = "Export finished.";
-            DetailsText.Text =
-                $"APK files extracted: {extraction.FileCount:N0}\n" +
-                $"Unity version detected: {extraction.UnityVersion ?? "Not detected"}\n" +
-                $"Editable Unity project: {export.UnityProjectDirectory}\n" +
-                $"Primary assets: {export.PrimaryAssetsDirectory}\n" +
-                $"OBJ models converted: {export.ObjCount:N0}\n" +
-                $"PNG textures found: {export.PngCount:N0}\n" +
-                $"WAV audio found: {export.WavCount:N0}\n" +
-                $"Other audio found: {export.OtherAudioCount:N0}\n\n" +
-                string.Join("\n", extraction.Findings) +
-                "\n\nUnity scenes and prefabs remain in the editable project. OBJ conversion is geometry-focused; material/rig/animation fidelity remains in the Unity project and source GLB files.";
+            await UpdateUiAsync(new
+            {
+                busy = false, progress = 100, status = "Export finished successfully", state = "good",
+                detail = $"Unity version: {extraction.UnityVersion ?? "Not detected"}\nProject: {export.UnityProjectDirectory}\nPrimary assets: {export.PrimaryAssetsDirectory}\nPNG textures: {export.PngCount:N0} · WAV audio: {export.WavCount:N0} · Other audio: {export.OtherAudioCount:N0}",
+                files = extraction.FileCount.ToString("N0"), models = export.ObjCount.ToString("N0"),
+                openOutput = true, openProject = Directory.Exists(_lastUnityProject)
+            });
         }
-        catch (OperationCanceledException)
-        {
-            Progress.IsIndeterminate = false;
-            StatusText.Text = "Operation cancelled.";
-            DetailsText.Text = "Files already exported remain in the output folder.";
-        }
-        catch (Exception ex)
-        {
-            Progress.IsIndeterminate = false;
-            StatusText.Text = "Export failed.";
-            DetailsText.Text = ex.Message;
-        }
-        finally
-        {
-            ExtractButton.IsEnabled = true;
-            _activeOperation?.Dispose();
-            _activeOperation = null;
-        }
+        catch (Exception ex) { await ShowErrorAsync(ex, "APK extraction and AssetRipper export"); }
+        finally { _exportRunning = false; await UpdateUiAsync(new { busy = false }); }
     }
 
-    private void OpenFolder_Click(object? sender, RoutedEventArgs e) => OpenPath(_lastOutput);
-    private void OpenUnity_Click(object? sender, RoutedEventArgs e) => OpenPath(_lastUnityProject);
+    private async Task ShowErrorAsync(Exception exception, string context)
+    {
+        string path;
+        try { path = await ErrorReporter.ReportAsync(exception, context); }
+        catch (Exception logException) { path = ErrorReporter.ErrorFilePath; exception = new AggregateException(exception, logException); }
+        await UpdateUiAsync(new
+        {
+            status = "Opps youve hit a error!", state = "error",
+            detail = $"Go to {path} to review it.\nThe error report was also sent to the configured webhook, if one is set.",
+            busy = false
+        });
+    }
+
+    private async Task UpdateUiAsync<T>(T data)
+    {
+        try { await AppWebView.InvokeScript($"window.appUpdate({JsonSerializer.Serialize(data)});"); }
+        catch { /* The WebView may not have completed loading yet. */ }
+    }
 
     private void OpenPath(string? path)
     {
         if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return;
         try { Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true }); }
-        catch (Exception ex) { StatusText.Text = ex.Message; }
+        catch (Exception ex) { _ = ShowErrorAsync(ex, "Opening an exported folder"); }
     }
 }
