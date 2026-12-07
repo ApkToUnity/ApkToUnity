@@ -215,3 +215,21 @@ APK to Unity is distributed under the [MIT License](LICENSE). Read the complete 
 [Download](https://github.com/ApkToUnity/ApkToUnity/actions) · [Source code](https://github.com/ApkToUnity/ApkToUnity) · [License](LICENSE)
 
 </div>
+
+## HTML desktop interface
+
+The desktop UI is written in HTML and CSS and rendered inside an embedded native Avalonia WebView. It remains inside the APK to Unity window and does not open the system browser. The native rendering engine is WebView2 on Windows, WKWebView on macOS, and WebKitGTK/WPE on Linux. Linux distributions may require WebKitGTK runtime packages.
+
+## Error logs and webhook
+
+When an operation fails, the app appends the full exception and stack trace to a local error log:
+
+- Windows: %LOCALAPPDATA%/ApkToUnity/error.txt
+- macOS: ~/Library/Application Support/ApkToUnity/error.txt
+- Linux: ~/.local/share/ApkToUnity/error.txt
+
+The app displays: **Opps youve hit a error! Go to [path]/error.txt to review it.**
+
+To enable webhook notifications, set the APKTOUNITY_ERROR_WEBHOOK_URL environment variable to your HTTPS webhook URL before launching the app. The app sends a short diagnostic summary (context, exception type, and a redacted message); full stack traces remain in the local error.txt file. The webhook URL is not stored in the repository. If no webhook is configured or delivery fails, local logging still works.
+
+Treat the webhook URL as a secret. Only configure a webhook destination you trust.
