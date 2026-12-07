@@ -218,7 +218,7 @@ APK to Unity is distributed under the [MIT License](LICENSE). Read the complete 
 
 ## Download website
 
-The download landing page is deployed from `docs/` using GitHub Pages. It currently labels **Beta 1 — Coming Soon** until a public release is ready. The Windows and macOS build jobs also attempt to capture screenshots of the running desktop application and upload them as separate workflow artifacts named `APK-to-Unity-screenshot-win-x64` and `APK-to-Unity-screenshot-osx-x64`. Screenshot capture is best-effort and does not fail a platform build.
+The download landing page is deployed from `docs/` using GitHub Pages. It currently labels **Beta 1 — Coming Soon** until a public release is ready. The Windows and macOS build jobs render the actual embedded HTML interface in headless Chromium and upload preview screenshots as developer-only workflow artifacts named `APK-to-Unity-screenshot-win-x64` and `APK-to-Unity-screenshot-osx-x64`. These previews are for developers to inspect the interface before manual testing; they are not displayed on the public download website. Capture is best-effort and does not fail a platform build.
 
 ## HTML desktop interface
 
