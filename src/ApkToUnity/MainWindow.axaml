@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ApkToUnity.MainWindow" Width="920" Height="680" MinWidth="760" MinHeight="560" Title="APK to Unity">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="28">
+    <StackPanel Spacing="6">
+      <TextBlock Text="APK TO UNITY" FontSize="13" FontWeight="Bold" LetterSpacing="2" Foreground="#8B9BB4" />
+      <TextBlock Text="Unity APK Unpacker" FontSize="30" FontWeight="Bold" />
+      <TextBlock Text="Extract Android APK contents and locate Unity game data." Foreground="#A7B2C4" FontSize="14" />
+    </StackPanel>
+    <Border Grid.Row="1" Background="#171D29" CornerRadius="14" Padding="22" Margin="0,24,0,18">
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="14">
+        <TextBlock Text="SOURCE APK" FontSize="12" FontWeight="Bold" Foreground="#9AA9BF" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <TextBox x:Name="ApkPathBox" Watermark="Select an Android .apk file…" VerticalContentAlignment="Center" />
+          <Button Grid.Column="1" Content="Browse APK" Click="BrowseApk_Click" />
+        </Grid>
+        <TextBlock Grid.Row="2" Text="OUTPUT FOLDER" FontSize="12" FontWeight="Bold" Foreground="#9AA9BF" />
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <TextBox x:Name="OutputPathBox" Watermark="Choose where extracted files should go…" VerticalContentAlignment="Center" />
+          <Button Grid.Column="1" Content="Browse" Click="BrowseOutput_Click" />
+        </Grid>
+        <Border Grid.Row="4" Background="#10151F" CornerRadius="10" Padding="14">
+          <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Spacing="8">
+            <TextBlock Text="EXTRACTION LOG" FontWeight="Bold" FontSize="12" Foreground="#9AA9BF" />
+            <TextBlock x:Name="StatusText" Text="Ready. Select an APK to begin." TextWrapping="Wrap" />
+            <TextBlock x:Name="DetailsText" TextWrapping="Wrap" Foreground="#A7B2C4" />
+          </StackPanel></ScrollViewer>
+        </Border>
+        <Grid Grid.Row="5" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+          <ProgressBar x:Name="Progress" IsIndeterminate="False" VerticalAlignment="Center" Height="6" />
+          <Button Grid.Column="1" x:Name="OpenFolderButton" Content="Open output" IsEnabled="False" Click="OpenFolder_Click" />
+          <Button Grid.Column="2" x:Name="ExtractButton" Content="Extract APK" Click="Extract_Click" Background="#5579E8" Foreground="White" />
+        </Grid>
+      </Grid>
+    </Border>
+    <TextBlock Grid.Row="2" Text="Extracts files only. Unity asset conversion requires a compatible Unity asset exporter." FontSize="11" Foreground="#7F8CA1" />
+  </Grid>
+</Window>
