@@ -52,9 +52,11 @@ public static class ApkExtractor
         if (unityData is null) findings.Add("No standard Unity Data directory found. Check APK_Contents manually; content may be split or packed.");
         var version = FindUnityVersion(unityData, extractedRoot);
         if (version is not null) findings.Add($"Unity version: {version}");
-        await File.WriteAllLinesAsync(Path.Combine(fullDestination, "extraction-report.txt"), new[] {
-            "APK to Unity — extraction report", $"Source: {Path.GetFileName(apkPath)}", $"Files extracted: {count}", $"Uncompressed bytes: {bytes}", $"Unity version: {version ?? "Not detected"}", $"Unity Data: {unityData ?? "Not detected"}", "", "Findings:", .. findings
-        }, cancellationToken);
+        var report = new List<string> {
+            "APK to Unity — extraction report", $"Source: {Path.GetFileName(apkPath)}", $"Files extracted: {count}", $"Uncompressed bytes: {bytes}", $"Unity version: {version ?? "Not detected"}", $"Unity Data: {unityData ?? "Not detected"}", "", "Findings:"
+        };
+        report.AddRange(findings);
+        await File.WriteAllLinesAsync(Path.Combine(fullDestination, "extraction-report.txt"), report, cancellationToken);
         return new ExtractionResult(extractedRoot, unityData, version, count, bytes, findings);
     }
 
@@ -68,7 +70,7 @@ public static class ApkExtractor
             try
             {
                 using var stream = File.OpenRead(file);
-                var buffer = new byte[Math.Min(stream.Length, 2_000_000)];
+                var buffer = new byte[(int)Math.Min(stream.Length, 2_000_000)];
                 _ = stream.Read(buffer, 0, buffer.Length);
                 var text = Encoding.ASCII.GetString(buffer);
                 var match = System.Text.RegularExpressions.Regex.Match(text, @"\b\d{4}\.\d+\.\d+[abfp]?\d*\b");
