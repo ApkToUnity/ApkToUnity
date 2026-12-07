@@ -1,18 +1,131 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1020"><link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="shortcut icon" href="./favicon.svg"><meta name="description" content="APK to Unity — unpack Unity APKs and export recoverable assets into editable Unity projects.">
-<title>APK to Unity — Downloads</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="APK to Unity is a desktop tool for unpacking Unity Android APKs and exporting recoverable assets into editable Unity projects.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<title>APK to Unity — Extract. Inspect. Rebuild.</title>
 <style>
-:root{color-scheme:dark;--bg:#090e1a;--panel:#111a2b;--line:#263752;--muted:#9aaac3;--text:#f1f5ff;--blue:#7898ff;--purple:#9a83ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#293d71 0,transparent 52%),var(--bg);color:var(--text);font:15px Inter,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit}.wrap{max-width:1080px;margin:auto;padding:28px 26px 60px}.nav{display:flex;align-items:center;gap:12px}.nav img{width:42px;height:42px}.nav strong{font-size:17px;letter-spacing:.02em}.nav a{margin-left:auto;text-decoration:none;color:#b8c8e6;font-size:13px}.hero{text-align:center;padding:94px 10px 70px}.eyebrow{color:#a9baff;font-size:11px;font-weight:800;letter-spacing:.2em}.hero h1{font-size:clamp(42px,7vw,72px);letter-spacing:-.055em;line-height:1.02;margin:17px 0}.hero p{color:var(--muted);font-size:17px;line-height:1.7;max-width:640px;margin:0 auto}.pill{display:inline-flex;margin-top:27px;padding:9px 14px;border:1px solid #53658b;background:#1a2741;border-radius:99px;color:#c6d3ff;font-size:12px;font-weight:800;letter-spacing:.06em}.download{max-width:680px;margin:0 auto;background:linear-gradient(145deg,#17243a,#111827);border:1px solid #304361;border-radius:22px;padding:28px;box-shadow:0 25px 80px #0005}.download h2{margin:0 0 8px;font-size:22px}.download p{color:var(--muted);line-height:1.6;margin:0}.version-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding:15px;border:1px solid var(--line);border-radius:13px;background:#0d1524}.version-row label{font-size:13px;font-weight:800}.version-row select{min-width:180px;padding:10px 12px;border:1px solid #405477;border-radius:9px;background:#17243a;color:var(--text);font:inherit}.platforms{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.platform{border:1px solid var(--line);border-radius:14px;padding:17px;background:#0d1524;text-decoration:none;transition:border-color .15s,transform .15s}.platform:hover{border-color:var(--blue);transform:translateY(-2px)}.platform b{display:block;font-size:14px}.platform span{display:block;color:var(--muted);font-size:12px;margin-top:6px}.platform em{display:inline-block;margin-top:14px;color:#b8c8ff;font-size:12px;font-style:normal;font-weight:800}.section{padding:66px 0 0}.section h2{text-align:center;font-size:27px;margin:0 0 10px}.sub{text-align:center;color:var(--muted);margin:0 auto 25px;max-width:600px;line-height:1.6}.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}.shot{border:1px solid var(--line);background:var(--panel);padding:12px;border-radius:16px}.shot .screen{height:235px;border-radius:9px;background:linear-gradient(145deg,#1a2941,#0e1522);display:grid;place-items:center;color:#8799b9;text-align:center;padding:20px}.shot strong{display:block;margin:13px 4px 2px;font-size:13px}.shot small{color:var(--muted);margin-left:4px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature{padding:20px;border:1px solid var(--line);border-radius:15px;background:#101827}.feature b{display:block;margin-bottom:8px}.feature p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.links{text-align:center;color:var(--muted);font-size:13px;margin-top:45px}.links a{color:#c4d1ff;text-decoration:none;margin:0 10px}.foot{text-align:center;color:#697b99;font-size:11px;margin-top:42px}@media(max-width:700px){.hero{padding:68px 4px 50px}.platforms,.features,.shots{grid-template-columns:1fr}.wrap{padding-left:17px;padding-right:17px}.download{padding:22px}}
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--panel2:#0d1524;--line:#263752;--muted:#9aaac3;--text:#f1f5ff;--blue:#7898ff;--purple:#9a83ff;--green:#8dd8b2}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#293d71 0,transparent 52%),var(--bg);color:var(--text);font:15px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 25px 60px}.nav{height:76px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;background:#080d18eF;backdrop-filter:blur(14px);border-bottom:1px solid #26375280}.nav img{width:39px;height:39px}.nav strong{font-size:16px;letter-spacing:.02em}.navlinks{display:flex;align-items:center;gap:21px;margin-left:auto}.navlinks a{font-size:12px;color:#b8c8e6;text-decoration:none}.navlinks a:hover,.footer a:hover{color:white}.nav .support{border:1px solid #526b9c;border-radius:9px;padding:8px 12px;color:#dce5ff}.hero{text-align:center;padding:100px 10px 76px}.eyebrow{color:#a9baff;font-size:11px;font-weight:850;letter-spacing:.2em}.hero h1{font-size:clamp(43px,7vw,76px);letter-spacing:-.06em;line-height:1.02;margin:18px 0}.hero p{color:var(--muted);font-size:17px;line-height:1.75;max-width:720px;margin:0 auto}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:800;font-size:13px;border:1px solid #50669a;background:#263b69;color:#fff}.btn.secondary{background:#111a2b;border-color:#334762;color:#d7e1f7}.status{display:inline-flex;margin-top:24px;padding:7px 12px;border:1px solid #3c705e;background:#132c27;border-radius:99px;color:#a9ebca;font-size:11px;font-weight:850;letter-spacing:.09em}.section{padding:72px 0 0}.section-head{text-align:center;margin:0 auto 28px;max-width:730px}.section h2{font-size:clamp(25px,4vw,34px);line-height:1.2;letter-spacing:-.03em;margin:0 0 10px}.section-head p,.muted{color:var(--muted);margin:0;line-height:1.7}.download{max-width:760px;margin:0 auto;background:linear-gradient(145deg,#17243a,#111827);border:1px solid #304361;border-radius:22px;padding:28px;box-shadow:0 25px 80px #0005}.download h2{margin:0 0 7px;font-size:23px}.download>p{color:var(--muted);margin:0}.version-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--panel2)}.version-row label{font-size:13px;font-weight:800}.version-row select{min-width:180px;padding:10px 12px;border:1px solid #405477;border-radius:9px;background:#17243a;color:var(--text);font:inherit}.platforms{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.platform{border:1px solid var(--line);border-radius:14px;padding:17px;background:var(--panel2);text-decoration:none;transition:border-color .15s,transform .15s}.platform:hover{border-color:var(--blue);transform:translateY(-2px)}.platform b{display:block;font-size:14px}.platform span{display:block;color:var(--muted);font-size:12px;margin-top:5px}.platform em{display:inline-block;margin-top:13px;color:#b8c8ff;font-size:12px;font-style:normal;font-weight:850}.notice{margin-top:15px;padding:12px 14px;border:1px solid #4b5b78;border-radius:10px;background:#101a2b;color:#b8c7df;font-size:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:21px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(150deg,#121e31,#0d1524)}.card h3{font-size:15px;margin:0 0 7px}.card p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}.step{display:flex;gap:15px;padding:19px;border:1px solid var(--line);border-radius:14px;background:#101827}.stepnum{flex:0 0 34px;height:34px;border:1px solid #536b9e;border-radius:10px;display:grid;place-items:center;color:#c8d5ff;font-weight:900}.step h3{margin:0 0 5px;font-size:15px}.step p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}.stack{display:grid;gap:12px}.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}.specs{width:100%;border-collapse:collapse;min-width:560px}.specs th,.specs td{text-align:left;padding:13px 15px;border-bottom:1px solid var(--line);font-size:13px}.specs th{color:#d9e3f8;background:#121e31}.specs td{color:var(--muted)}.specs tr:last-child td{border-bottom:0}.tag{display:inline-block;padding:3px 8px;border-radius:99px;background:#1b2b46;color:#c5d5ff;font-size:11px;font-weight:800}.faq{display:grid;gap:10px}.faq details{border:1px solid var(--line);border-radius:12px;background:#101827;padding:15px 17px}.faq summary{cursor:pointer;font-size:14px;font-weight:800}.faq details p{color:var(--muted);font-size:13px;line-height:1.7;margin:12px 0 0}.callout{padding:23px;border:1px solid #435b87;border-radius:16px;background:linear-gradient(120deg,#182846,#111a2b);display:flex;justify-content:space-between;align-items:center;gap:20px}.callout h2{margin:0 0 5px;font-size:22px}.callout p{margin:0;color:var(--muted);font-size:13px}.footer{border-top:1px solid var(--line);margin-top:76px;padding:27px 0 0;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#8495b0;font-size:12px}.footer nav{display:flex;gap:18px;flex-wrap:wrap}.footer a{color:#b8c8e6;text-decoration:none}.fine{color:#667996;font-size:11px;margin-top:20px}@media(max-width:760px){.navlinks{gap:12px}.navlinks a:not(.support){display:none}.hero{padding:72px 3px 54px}.platforms,.grid3,.grid2{grid-template-columns:1fr}.wrap{padding-left:17px;padding-right:17px}.download{padding:21px}.callout{align-items:flex-start;flex-direction:column}}@media(max-width:430px){.version-row{align-items:flex-start;flex-direction:column}.version-row select{width:100%}.nav .support{padding:7px 9px}}
 </style>
 </head>
-<body><main class="wrap">
-<header class="nav"><img src="./favicon.svg" alt="APK to Unity"><strong>APK to Unity</strong><a href="https://github.com/ApkToUnity/ApkToUnity">GitHub repository ↗</a></header>
-<section class="hero"><div class="eyebrow">THE UNITY APK WORKBENCH</div><h1>From APK to<br>Unity project.</h1><p>Unpack Android Unity packages, inspect their contents, and export recoverable assets into an editable Unity project.</p><div class="pill">BETA 1 · COMING SOON</div></section>
-<section class="download"><h2>Get APK to Unity</h2><p>Choose a release version, then download the build for your platform.</p><div class="version-row"><label for="version-select">Release version</label><select id="version-select" aria-label="Release version"><option value="beta-1.0.0">Beta 1.0.0</option></select></div><div class="platforms" id="download-platforms"><a class="platform" href="https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-Windows-x64.zip"><b>Windows</b><span>Windows x64 · .zip</span><em>Download ↗</em></a><a class="platform" href="https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-macOS-x64.tar.gz"><b>macOS</b><span>Intel x64 · .tar.gz</span><em>Download ↗</em></a><a class="platform" href="https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-Linux-x64.tar.gz"><b>Linux</b><span>Linux x64 · .tar.gz</span><em>Download ↗</em></a></div></section>
-<section class="section"><h2>What it can export</h2><p class="sub">Recovery depends on the APK's Unity version and the content AssetRipper can reconstruct.</p><div class="features"><article class="feature"><b>Editable Unity project</b><p>Recoverable scenes, prefabs, materials, scripts and references.</p></article><article class="feature"><b>Portable assets</b><p>Textures, audio and 3D model exports where available.</p></article><article class="feature"><b>APK inspection</b><p>Unpack Android archives and identify common Unity data files.</p></article></div></section>
-<div class="links"><a href="https://github.com/ApkToUnity/ApkToUnity">Source code</a><a href="https://github.com/AssetRipper/AssetRipper/releases">AssetRipper</a><a href="../LICENSE">MIT License</a></div><footer class="foot">APK TO UNITY · BETA 1 · Use only with content you are authorized to inspect.</footer>
-</main></body></html>
+<body>
+<main class="wrap">
+<header class="nav">
+  <img src="./favicon.svg" alt="APK to Unity icon">
+  <strong>APK to Unity</strong>
+  <nav class="navlinks" aria-label="Main navigation">
+    <a href="#features">Features</a><a href="#workflow">How it works</a><a href="#compatibility">Compatibility</a><a href="#faq">FAQ</a>
+    <a class="support" href="./support.html">Contact support</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">THE UNITY APK WORKBENCH</div>
+  <h1>Extract. Inspect.<br>Rebuild.</h1>
+  <p>Unpack Android Unity packages, inspect their contents, and export recoverable assets into an editable Unity project. One desktop workflow for exploring the files inside APKs you are authorized to inspect.</p>
+  <div class="actions"><a class="btn" href="#downloads">Download Beta 1.0.0</a><a class="btn secondary" href="https://github.com/ApkToUnity/ApkToUnity">View source code</a></div>
+  <div class="status">BETA 1.0.0 · AVAILABLE NOW</div>
+</section>
+
+<section class="download" id="downloads">
+  <h2>Download APK to Unity</h2>
+  <p>Select a release and choose the package for your computer.</p>
+  <div class="version-row"><label for="version-select">Release version</label><select id="version-select" aria-label="Release version"><option value="beta-1.0.0">Beta 1.0.0</option></select></div>
+  <div class="platforms">
+    <a class="platform" href="https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-Windows-x64.zip"><b>Windows</b><span>64-bit · ZIP archive</span><em>Download package ↗</em></a>
+    <a class="platform" href="https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-macOS-x64.tar.gz"><b>macOS</b><span>Intel 64-bit · TAR.GZ</span><em>Download package ↗</em></a>
+    <a class="platform" href="https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-Linux-x64.tar.gz"><b>Linux</b><span>64-bit · TAR.GZ</span><em>Download package ↗</em></a>
+  </div>
+  <div class="notice">AssetRipper is a separate required application. Download it from the <a href="https://github.com/AssetRipper/AssetRipper/releases">official AssetRipper releases</a> and select its executable inside APK to Unity.</div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-head"><h2>A practical APK-to-project workflow</h2><p>APK to Unity combines archive inspection with AssetRipper project export. The output depends on the files actually present in the APK.</p></div>
+  <div class="grid3">
+    <article class="card"><h3>APK archive extraction</h3><p>Unpack an Android APK into a readable folder structure and inspect its extracted contents.</p></article>
+    <article class="card"><h3>Unity data detection</h3><p>Locate common Unity data directories, serialized assets, AssetBundles, managed assemblies, and IL2CPP metadata.</p></article>
+    <article class="card"><h3>Editable project export</h3><p>Use AssetRipper's local headless interface to reconstruct a Unity project when the source data is supported.</p></article>
+    <article class="card"><h3>Textures and audio</h3><p>Export PNG textures and available audio formats when they are present in AssetRipper's primary-content output.</p></article>
+    <article class="card"><h3>3D model conversion</h3><p>Keep exported GLB files and convert supported GLB mesh geometry into OBJ files for compatible 3D tools.</p></article>
+    <article class="card"><h3>Extraction summaries</h3><p>Review the output folders and generated reports to see where the extracted APK and exported assets were saved.</p></article>
+  </div>
+</section>
+
+<section class="section" id="workflow">
+  <div class="section-head"><h2>How it works</h2><p>The application guides you through four stages. AssetRipper performs the Unity asset reconstruction.</p></div>
+  <div class="stack">
+    <article class="step"><div class="stepnum">01</div><div><h3>Choose an APK</h3><p>Select a Unity-based Android APK file that you own or are authorized to inspect.</p></div></article>
+    <article class="step"><div class="stepnum">02</div><div><h3>Unpack and inspect</h3><p>APK to Unity extracts the archive and searches for common Unity data and metadata.</p></div></article>
+    <article class="step"><div class="stepnum">03</div><div><h3>Select AssetRipper</h3><p>Point the app to the AssetRipper executable installed separately on your computer.</p></div></article>
+    <article class="step"><div class="stepnum">04</div><div><h3>Export your project</h3><p>Choose an empty output folder and start the export. Open the reconstructed Unity project when the process finishes.</p></div></article>
+  </div>
+</section>
+
+<section class="section" id="compatibility">
+  <div class="section-head"><h2>Compatibility and requirements</h2><p>Check the target platform and the limits of the current beta before downloading.</p></div>
+  <div class="tablewrap"><table class="specs">
+    <thead><tr><th>Platform</th><th>Package</th><th>Build target</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Windows</td><td>ZIP</td><td>x64</td><td>Extract the archive before launching.</td></tr>
+      <tr><td>macOS</td><td>TAR.GZ</td><td>Intel x64</td><td>Apple Silicon may require Rosetta. No native ARM64 build yet.</td></tr>
+      <tr><td>Linux</td><td>TAR.GZ</td><td>x64</td><td>WebKitGTK runtime packages may be required by your distribution.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid2" style="margin-top:14px">
+    <article class="card"><h3>Unity game versions</h3><p>AssetRipper currently lists support for Unity <strong>3.5.0 through 6000.4.X</strong>. Support quality varies by version. This is AssetRipper's stated range, not a guarantee that APK to Unity Beta 1 can export every game in it. <a href="https://github.com/AssetRipper/AssetRipper">Check AssetRipper's current compatibility notes</a>.</p></article>
+    <article class="card"><h3>Required software and files</h3><p>A supported desktop computer, a Unity-based Android APK, AssetRipper for your operating system, and an empty output folder with enough free disk space. AssetRipper is not bundled.</p></article>
+  </div>
+</section>
+
+<section class="section" id="output">
+  <div class="section-head"><h2>What the export folder contains</h2><p>Exact names and available file types vary depending on the APK and the export result.</p></div>
+  <div class="card"><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd8f2;font:12px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0">Your-Export/
+├── APK_Contents/          Unpacked APK files
+├── UnityProject/          Reconstructed editable Unity project
+├── PrimaryAssets/
+│   ├── Textures/          PNG files when available
+│   ├── Models/            GLB files and converted OBJ geometry
+│   └── Audio/             WAV, OGG and other available audio
+├── extraction-report.txt
+└── asset-export-summary.txt</pre></div>
+</section>
+
+<section class="section" id="limits">
+  <div class="section-head"><h2>Important limitations</h2><p>Extraction is reconstruction, not a perfect restoration of the original developer project.</p></div>
+  <div class="grid2">
+    <article class="card"><h3>Scripts are not guaranteed source code</h3><p>Mono APKs may contain compiled managed assemblies such as Assembly-CSharp.dll. IL2CPP games generally contain native binaries and metadata. APK to Unity does not promise to recover original C# source code.</p></article>
+    <article class="card"><h3>Models may lose information</h3><p>OBJ conversion exports supported mesh geometry. OBJ does not preserve complete Unity hierarchy, rigs, animation, shaders, or full material behavior. Keep the original GLB and Unity project output.</p></article>
+    <article class="card"><h3>Some content cannot be recovered</h3><p>Encrypted, packed, missing, damaged, or unsupported files may not export. Split APKs may require all relevant split packages.</p></article>
+    <article class="card"><h3>APK only in Beta 1</h3><p>The current release processes Android APK files. iOS IPA selection and extraction are not implemented; macOS IPA support is planned for a future release.</p></article>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="section-head"><h2>Frequently asked questions</h2><p>Quick answers about downloads, extraction, and the current beta.</p></div>
+  <div class="faq">
+    <details><summary>Is AssetRipper included?</summary><p>No. Install AssetRipper separately from its official releases page, then select its executable in APK to Unity.</p></details>
+    <details><summary>Does this create a real Unity project?</summary><p>It asks AssetRipper to export a reconstructed Unity project. The project can be opened in Unity, but the recovered content and project structure depend on what the APK contains and what AssetRipper supports.</p></details>
+    <details><summary>Can it extract original scripts?</summary><p>It can extract script-related files that are present and restore supported script assets or references. Compiled Mono assemblies are not original source files, and IL2CPP does not normally contain the original C# source.</p></details>
+    <details><summary>Which Unity versions are supported?</summary><p>AssetRipper lists Unity 3.5.0 through 6000.4.X. Compatibility varies, and APK to Unity Beta 1 has not been individually tested against every version in that range.</p></details>
+    <details><summary>Can I extract an iOS IPA?</summary><p>Not in Beta 1. The current application accepts Android APK files only. IPA support is marked as coming soon.</p></details>
+    <details><summary>Why is my export incomplete?</summary><p>The APK may omit files, use split packages, contain unsupported formats, or use a Unity version with limited recovery support. Review the extraction reports and AssetRipper output.</p></details>
+    <details><summary>Does APK to Unity bypass encryption or DRM?</summary><p>No. The project is not designed to bypass encryption, DRM, licensing, anti-cheat, or other access controls.</p></details>
+    <details><summary>How do I report a problem?</summary><p>Use the <a href="./support.html">Contact Support</a> form. Your message is submitted to the APK to Unity support database through Supabase.</p></details>
+  </div>
+</section>
+
+<section class="section">
+  <div class="callout"><div><h2>Need a hand with an export?</h2><p>Send the support team your platform, issue category, and a clear description.</p></div><a class="btn" href="./support.html">Contact support</a></div>
+</section>
+
+<footer class="footer">
+  <div>APK TO UNITY · BETA 1.0.0<br><span class="fine">Use only with files and content you are authorized to inspect.</span></div>
+  <nav aria-label="Footer links"><a href="https://github.com/ApkToUnity/ApkToUnity">GitHub</a><a href="https://github.com/AssetRipper/AssetRipper/releases">AssetRipper</a><a href="./support.html">Support</a><a href="./terms.html">Terms of Service</a><a href="./privacy.html">Privacy Policy</a></nav>
+</footer>
+</main>
+</body>
+</html>
