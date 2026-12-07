@@ -11,12 +11,12 @@ with the help of the AssetRipper extraction engine.
 
 <br>
 
-[![Beta 1](https://img.shields.io/badge/Release-Beta%201-668CF5?style=for-the-badge)](https://github.com/ApkToUnity/ApkToUnity/actions)
+[![Beta 1.0.0](https://img.shields.io/badge/Release-Beta%201.0.0-668CF5?style=for-the-badge)](https://github.com/ApkToUnity/ApkToUnity/releases/tag/Beta1.0.0)
 [![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
 [![Windows · Linux · macOS](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20macOS-263858?style=for-the-badge)](https://github.com/ApkToUnity/ApkToUnity/actions)
 [![MIT License](https://img.shields.io/badge/License-MIT-667085?style=for-the-badge)](LICENSE)
 
-[**Download website**](https://apktoUnity.github.io/ApkToUnity/) · [**Builds and screenshots**](https://github.com/ApkToUnity/ApkToUnity/actions) · [**AssetRipper releases**](https://github.com/AssetRipper/AssetRipper/releases) · [**MIT License**](LICENSE)
+[**Download APK to Unity**](https://apktoUnity.github.io/ApkToUnity/) · [**GitHub release**](https://github.com/ApkToUnity/ApkToUnity/releases/tag/Beta1.0.0) · [**AssetRipper releases**](https://github.com/AssetRipper/AssetRipper/releases) · [**MIT License**](LICENSE)
 
 </div>
 
@@ -112,18 +112,15 @@ A separate decompiler may be needed to inspect managed assemblies. Decompiled ou
 
 ### 1. Download APK to Unity
 
-1. Open the [GitHub Actions builds](https://github.com/ApkToUnity/ApkToUnity/actions).
-2. Select a completed, successful workflow run.
-3. Download the artifact for your platform:
+Choose your platform from the [APK to Unity download page](https://apktoUnity.github.io/ApkToUnity/), or download Beta 1.0.0 directly:
 
-   | Artifact | Platform |
-   | --- | --- |
-   | `APK-to-Unity-win-x64` | Windows x64 |
-   | `APK-to-Unity-linux-x64` | Linux x64 |
-   | `APK-to-Unity-osx-x64` | macOS Intel x64 |
+| Platform | Download |
+| --- | --- |
+| Windows x64 | [APK-to-Unity-Windows-x64.zip](https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-Windows-x64.zip) |
+| macOS Intel x64 | [APK-to-Unity-macOS-x64.tar.gz](https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-macOS-x64.tar.gz) |
+| Linux x64 | [APK-to-Unity-Linux-x64.tar.gz](https://github.com/ApkToUnity/ApkToUnity/releases/download/Beta1.0.0/APK-to-Unity-Linux-x64.tar.gz) |
 
-> [!NOTE]
-> The current macOS artifact targets Intel x64. Apple Silicon compatibility depends on Rosetta being installed. A native Apple Silicon build is not currently provided.
+The macOS download targets Intel x64. Apple Silicon users may need Rosetta; a native Apple Silicon build is not currently provided.
 
 ### 2. Download AssetRipper
 
@@ -212,13 +209,9 @@ APK to Unity is distributed under the [MIT License](LICENSE). Read the complete 
 
 **APK to Unity · Beta 1**
 
-[Download](https://github.com/ApkToUnity/ApkToUnity/actions) · [Source code](https://github.com/ApkToUnity/ApkToUnity) · [License](LICENSE)
+[Download](https://apktoUnity.github.io/ApkToUnity/) · [Source code](https://github.com/ApkToUnity/ApkToUnity) · [License](LICENSE)
 
 </div>
-
-## Download website
-
-The download landing page is deployed from `docs/` using GitHub Pages. It currently labels **Beta 1 — Coming Soon** until a public release is ready. The Windows and macOS build jobs render the actual embedded HTML interface in headless Chromium and upload preview screenshots as developer-only workflow artifacts named `APK-to-Unity-screenshot-win-x64` and `APK-to-Unity-screenshot-osx-x64`. These previews are for developers to inspect the interface before manual testing; they are not displayed on the public download website. Capture is best-effort and does not fail a platform build.
 
 ## HTML desktop interface
 
