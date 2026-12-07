@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ApkToUnity.MainWindow" Width="920" Height="680" MinWidth="760" MinHeight="560" Title="APK to Unity">
   <Grid RowDefinitions="Auto,*,Auto" Margin="28">
     <StackPanel Spacing="6">
-      <TextBlock Text="APK TO UNITY" FontSize="13" FontWeight="Bold" LetterSpacing="2" Foreground="#8B9BB4" />
+      <TextBlock Text="APK TO UNITY" FontSize="13" FontWeight="Bold" Foreground="#8B9BB4" />
       <TextBlock Text="Unity APK Unpacker" FontSize="30" FontWeight="Bold" />
       <TextBlock Text="Extract Android APK contents and locate Unity game data." Foreground="#A7B2C4" FontSize="14" />
     </StackPanel>
