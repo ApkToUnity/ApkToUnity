@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const { count, error: countError } = await admin
-      .schema("private").from("developer_api_keys")
+      .from("developer_api_keys")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId).is("revoked_at", null);
     if (countError) return reply({ error: "Could not check your key limit." }, 500);
@@ -79,7 +79,7 @@ Deno.serve(async (req: Request) => {
 
     const token = newApiKey();
     const { data, error } = await admin
-      .schema("private").from("developer_api_keys")
+      .from("developer_api_keys")
       .insert({
         user_id: userId,
         name,
@@ -99,7 +99,7 @@ Deno.serve(async (req: Request) => {
 
   if (body.action === "list") {
     const { data, error } = await admin
-      .schema("private").from("developer_api_keys")
+      .from("developer_api_keys")
       .select("id, name, key_prefix, created_at, last_used_at, expires_at, revoked_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
@@ -110,7 +110,7 @@ Deno.serve(async (req: Request) => {
   if (body.action === "revoke") {
     if (!body.keyId) return reply({ error: "keyId is required." }, 400);
     const { data, error } = await admin
-      .schema("private").from("developer_api_keys")
+      .from("developer_api_keys")
       .update({ revoked_at: new Date().toISOString() })
       .eq("id", body.keyId).eq("user_id", userId)
       .is("revoked_at", null).select("id").maybeSingle();
