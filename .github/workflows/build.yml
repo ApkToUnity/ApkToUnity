@@ -62,4 +62,3 @@ jobs:
             APK-to-Unity-*.tar.gz
             publish/**
           if-no-files-found: error
-# Retry the desktop build after the previous runner startup failures.
