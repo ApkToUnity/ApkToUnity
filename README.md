@@ -1,128 +1,153 @@
 <div align="center">
 
-<img src="icon.svg" width="112" height="112" alt="APK to Unity icon">
+<img src="icon.svg" width="120" height="120" alt="APK to Unity app icon">
 
 # APK to Unity
 
-### Turn a Unity Android package into an inspectable Unity project.
+**A desktop workbench for unpacking Unity APKs and exporting recoverable assets.**
 
-A desktop extraction workbench for unpacking Android APKs, locating Unity data, and exporting recoverable game assets with AssetRipper.
+Inspect Android packages, locate Unity data, and rebuild an editable project  
+with the help of the AssetRipper extraction engine.
 
 <br>
 
-![Beta](https://img.shields.io/badge/status-beta%201-668CF5?style=for-the-badge)
-![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![Platforms](https://img.shields.io/badge/builds-Windows%20%7C%20Linux%20%7C%20macOS-263858?style=for-the-badge)
-![License](https://img.shields.io/badge/license-project%20source-667085?style=for-the-badge)
+[![Beta 1](https://img.shields.io/badge/Release-Beta%201-668CF5?style=for-the-badge)](https://github.com/ApkToUnity/ApkToUnity/actions)
+[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
+[![Windows · Linux · macOS](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20macOS-263858?style=for-the-badge)](https://github.com/ApkToUnity/ApkToUnity/actions)
+[![MIT License](https://img.shields.io/badge/License-MIT-667085?style=for-the-badge)](LICENSE)
 
-[Build downloads](../../actions) · [AssetRipper releases](https://github.com/AssetRipper/AssetRipper/releases)
+[**Download builds**](https://github.com/ApkToUnity/ApkToUnity/actions) · [**AssetRipper releases**](https://github.com/AssetRipper/AssetRipper/releases) · [**MIT License**](LICENSE)
 
 </div>
 
 ---
 
-## At a glance
+## Overview
 
-| Feature | Current status |
-| --- | --- |
-| Android APK unpacking | Available |
+APK to Unity is a cross-platform desktop application for inspecting Unity-based Android packages. It unpacks APK files, identifies common Unity data, and uses the separate AssetRipper application to export recoverable content.
+
+> [!IMPORTANT]
+> **AssetRipper is required separately.** APK to Unity does not bundle or redistribute it. Download the official build from the [AssetRipper releases page](https://github.com/AssetRipper/AssetRipper/releases).
+
+## Features
+
+| Feature | Beta 1 |
+| --- | :---: |
+| APK archive extraction | Available |
 | Unity data and version detection | Available |
-| Editable Unity project export | Available through AssetRipper |
-| Script-related file extraction | Available where files are packaged |
-| PNG, audio, and GLB asset export | Depends on AssetRipper support |
-| GLB-to-OBJ mesh conversion | Available |
-| iOS IPA extraction on macOS | **Coming soon** |
+| Managed assembly and IL2CPP file detection | Available |
+| Editable Unity project export | Via AssetRipper |
+| Scenes, prefabs, materials and scripts | Where recoverable |
+| PNG textures and audio export | Depends on AssetRipper output |
+| GLB model export and GLB-to-OBJ conversion | Available |
+| macOS IPA extraction | **Coming soon** |
 
-> **Important:** APK to Unity is an extraction and conversion frontend. AssetRipper is a separate application and must be downloaded separately.
+## How it works
 
-## What it does
+<details>
+<summary><strong>01 · Unpack the APK</strong></summary>
 
-### 1. Unpacks the APK
+The application extracts the Android package into `APK_Contents`, validates archive paths, and scans for common Unity data markers.
 
-Extracts the APK archive into `APK_Contents`, checks archive paths, and scans for common Unity data markers.
+</details>
 
-### 2. Finds Unity data
+<details>
+<summary><strong>02 · Identify Unity files</strong></summary>
 
-Looks for Unity data folders, serialized assets, AssetBundles, managed assemblies, and IL2CPP metadata. It also attempts to identify the Unity version.
+It looks for Unity data directories, serialized assets, AssetBundles, managed assemblies, and IL2CPP metadata. It also attempts to detect the Unity version.
 
-### 3. Exports an editable Unity project
+</details>
 
-Runs AssetRipper's local headless interface to export a Unity project. Scenes, prefabs, materials, scripts, textures, and audio are restored when the source data and AssetRipper version support them.
+<details>
+<summary><strong>03 · Export the Unity project</strong></summary>
 
-### 4. Exports portable assets
+APK to Unity starts AssetRipper's local headless interface and requests a Unity project export. Scenes, prefabs, materials, scripts, textures, and audio are restored when the source package and AssetRipper version support them.
 
-Creates a separate primary-content export. GLB meshes are additionally converted to OBJ geometry by the built-in converter.
+</details>
 
-## Exported files
+<details>
+<summary><strong>04 · Export portable assets</strong></summary>
 
-A successful run creates an output folder similar to this:
+A separate primary-content export is created. GLB meshes are additionally converted to OBJ geometry by the built-in converter. The original GLB files are retained.
+
+</details>
+
+## Output layout
+
+A successful export will look similar to this:
 
 ```text
 Your-Export/
-├── APK_Contents/                 # Unpacked APK files
+├── APK_Contents/                  # Unpacked APK archive
 ├── UnityProject/
-│   └── ExportedProject/           # Reconstructed Unity project
+│   └── ExportedProject/           # Reconstructed editable Unity project
 ├── PrimaryAssets/
 │   ├── Textures/                  # PNG files, when available
 │   ├── Models/                    # GLB files and converted OBJ files
-│   └── Audio/                     # WAV/OGG and other supported formats
+│   └── Audio/                     # WAV, OGG and other available audio
 ├── extraction-report.txt
 └── asset-export-summary.txt
 ```
 
-The exact folders and file types depend on the source game and AssetRipper's export output.
+The exact folder structure and file types depend on the game and AssetRipper's export results.
 
-## Script extraction: what to expect
+## Script extraction explained
 
-APK to Unity preserves script-related files that are present in the package. For example, Unity Mono games may contain managed assemblies such as `Assembly-CSharp.dll` under a `*_Data/Managed` directory.
+APK to Unity extracts script-related files that are actually present in the APK. Extracting compiled files is not the same as recovering original source code.
 
-There is an important difference between extracting compiled code and recovering the original source:
+- **Mono games:** Managed assemblies such as `Assembly-CSharp.dll` may be present under a `*_Data/Managed` directory. These are compiled .NET assemblies, not the original C# source files.
+- **IL2CPP games:** These commonly include native compiled binaries and metadata. Beta 1 detects common IL2CPP files but does not turn them back into original C# source.
+- **AssetRipper:** Can restore script assets and references when supported. It cannot guarantee recovery of source code that was never included in the package.
 
-- **Mono:** Managed DLL assemblies may be present. They are compiled assemblies, not the original C# source files. Reconstructing readable source requires a separate decompiler and may not reproduce comments, original project structure, or exact source.
-- **IL2CPP:** The package contains native compiled code and metadata rather than ordinary original C# source files. This beta detects common IL2CPP files but does **not** decompile them into original C# scripts.
-- **AssetRipper:** Can restore script assets and references where supported, but it cannot guarantee recovery of source code that was not included in the package.
+A separate decompiler may be needed to inspect managed assemblies. Decompiled output may not contain original comments, names, or project structure.
 
 ## Getting started
 
 ### Requirements
 
-- Windows, Linux, or macOS desktop computer.
-- A Unity-based Android `.apk` file you own or are authorized to inspect.
-- The separate AssetRipper application for your operating system.
-- A new, empty destination folder with enough free disk space.
+- Windows, Linux, or macOS computer.
+- A Unity-based Android `.apk` that you own or are authorized to inspect.
+- The [AssetRipper application](https://github.com/AssetRipper/AssetRipper/releases) for your operating system.
+- A new, empty output folder with sufficient free space.
 
-### 1 — Download the app
+### 1. Download APK to Unity
 
-Open the repository's [Actions builds](../../actions), select a successful workflow run, and download the artifact for your operating system:
+1. Open the [GitHub Actions builds](https://github.com/ApkToUnity/ApkToUnity/actions).
+2. Select a completed, successful workflow run.
+3. Download the artifact for your platform:
 
-- `APK-to-Unity-win-x64`
-- `APK-to-Unity-linux-x64`
-- `APK-to-Unity-osx-x64`
+   | Artifact | Platform |
+   | --- | --- |
+   | `APK-to-Unity-win-x64` | Windows x64 |
+   | `APK-to-Unity-linux-x64` | Linux x64 |
+   | `APK-to-Unity-osx-x64` | macOS Intel x64 |
 
-The macOS artifact is currently **Intel x64**. Apple Silicon compatibility depends on Rosetta being available.
+> [!NOTE]
+> The current macOS artifact targets Intel x64. Apple Silicon compatibility depends on Rosetta being installed. A native Apple Silicon build is not currently provided.
 
-### 2 — Download AssetRipper
+### 2. Download AssetRipper
 
-Download the official release from the [AssetRipper releases page](https://github.com/AssetRipper/AssetRipper/releases). Extract it and keep the executable available.
+Get the official release from [AssetRipper releases](https://github.com/AssetRipper/AssetRipper/releases), extract it, and keep its executable available.
 
-On macOS, choose the AssetRipper executable inside the downloaded application bundle, if applicable.
+On macOS, select the executable inside the downloaded application bundle when applicable.
 
-### 3 — Run an export
+### 3. Export your project
 
-1. Open APK to Unity.
-2. Select your Android APK.
+1. Launch APK to Unity.
+2. Browse to your Android APK.
 3. Select the AssetRipper executable.
 4. Choose a new, empty output folder.
-5. Press **Unpack + Export**.
-6. When the operation finishes, use **Open Unity project** or **Open output**.
+5. Click **Unpack + Export**.
+6. When complete, click **Open Unity project** or **Open output**.
 
 ## iOS IPA support
 
 <div align="center">
 
-### macOS IPA extraction — COMING SOON
+### macOS IPA extraction · COMING SOON
 
-The current beta accepts Android APK files only.  
+The current beta accepts Android APK files only.
+
 IPA selection, unpacking, and Unity asset extraction are not implemented yet.
 
 </div>
@@ -131,10 +156,10 @@ IPA selection, unpacking, and Unity asset extraction are not implemented yet.
 
 ### Requirements
 
-- .NET 8 SDK
+- [ .NET 8 SDK ](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) (official download)
 - Git
 
-### Build and run
+### Run locally
 
 ```bash
 git clone https://github.com/ApkToUnity/ApkToUnity.git
@@ -143,7 +168,7 @@ dotnet restore ApkToUnity.sln
 dotnet run --project src/ApkToUnity/ApkToUnity.csproj
 ```
 
-### Build a release locally
+### Publish a self-contained Windows build
 
 ```bash
 dotnet publish src/ApkToUnity/ApkToUnity.csproj \
@@ -155,27 +180,31 @@ dotnet publish src/ApkToUnity/ApkToUnity.csproj \
   -o publish
 ```
 
-The repository's GitHub Actions workflow builds Windows x64, Linux x64, and macOS Intel x64 artifacts.
+GitHub Actions builds Windows x64, Linux x64, and macOS Intel x64 artifacts.
 
 ## Known limitations
 
 - Recovery quality depends on the Unity version, APK layout, available data, and AssetRipper support.
-- Some Android games use split APKs. You may need to combine/extract all required splits before processing.
+- Some games use split APKs. All required split packages may need to be obtained before processing.
 - Encrypted, packed, missing, or unsupported content cannot be reconstructed by this workflow.
-- Audio formats are controlled by AssetRipper. WAV files are counted separately; OGG, MP3, and AIFF files are reported if present.
-- OBJ is a geometry interchange format. It does not preserve complete Unity hierarchy, rigs, animation, shaders, or full material behavior. Keep the GLB and reconstructed Unity project for richer data.
-- The OBJ converter supports common GLB mesh layouts; unsupported accessor formats or malformed mesh data may be skipped.
-- The local AssetRipper API is used during export. Only run trusted AssetRipper builds and inspect files you choose to process.
-- A successful application build does not guarantee every game can be exported. Real-world recovery varies by title.
+- Audio formats depend on AssetRipper. WAV files are counted separately; OGG, MP3, and AIFF files are reported if present.
+- OBJ is a geometry interchange format. It does not preserve complete Unity hierarchy, rigs, animation, shaders, or full material behavior. Keep the GLB files and reconstructed Unity project for richer data.
+- The OBJ converter supports common GLB mesh layouts. Unsupported accessor formats or malformed mesh data may be skipped.
+- AssetRipper's local headless API is used during export. Run trusted AssetRipper builds and only process files you are authorized to inspect.
+- A successful application build does not guarantee that every game can be exported. Real-world recovery varies by title.
 
 ## Responsible use
 
-Use this tool only with APKs and content you own or have permission to inspect. It does not bypass encryption, DRM, licensing, anti-cheat, or other access controls. Respect the rights and privacy of developers and users.
+Use APK to Unity only with packages and content you own or have permission to inspect. The tool does not bypass encryption, DRM, licensing, anti-cheat, or other access controls. Respect developers' rights and users' privacy.
 
 ## Credits
 
 - [AssetRipper](https://github.com/AssetRipper/AssetRipper) — Unity asset extraction and project export engine.
 - [Avalonia UI](https://avaloniaui.net/) — cross-platform desktop interface.
+
+## License
+
+APK to Unity is distributed under the [MIT License](LICENSE). Read the complete license text in the repository's **LICENSE** file.
 
 ---
 
@@ -183,6 +212,6 @@ Use this tool only with APKs and content you own or have permission to inspect. 
 
 **APK to Unity · Beta 1**
 
-Built for inspecting and recovering your own Unity project assets.
+[Download](https://github.com/ApkToUnity/ApkToUnity/actions) · [Source code](https://github.com/ApkToUnity/ApkToUnity) · [License](LICENSE)
 
 </div>
