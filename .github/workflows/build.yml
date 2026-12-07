@@ -38,8 +38,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - name: Prepare Windows executable icon
-        if: runner.os == 'Windows'
+      - name: Prepare application icon
         shell: pwsh
         run: |
           $encoded = (Get-Content icon.ico.base64 -Raw).Trim()
