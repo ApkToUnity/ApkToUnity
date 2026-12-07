@@ -9,12 +9,23 @@ namespace ApkToUnity;
 public partial class MainWindow : Window
 {
     private string? _lastOutput;
+    private string? _lastUnityData;
+    private CancellationTokenSource? _activeOperation;
+
     public MainWindow() => InitializeComponent();
 
     private async void BrowseApk_Click(object? sender, RoutedEventArgs e)
     {
-        var files = await StorageProvider.OpenFilePickerAsync(new() { Title = "Select Android APK", AllowMultiple = false, FileTypeFilter = new[] { new FilePickerFileType("Android APK") { Patterns = new[] { "*.apk" } } } });
-        if (files.Count > 0) { ApkPathBox.Text = files[0].Path.LocalPath; if (string.IsNullOrWhiteSpace(OutputPathBox.Text)) OutputPathBox.Text = Path.Combine(Path.GetDirectoryName(files[0].Path.LocalPath)!, Path.GetFileNameWithoutExtension(files[0].Name) + "_unpacked"); }
+        var files = await StorageProvider.OpenFilePickerAsync(new()
+        {
+            Title = "Select Android APK",
+            AllowMultiple = false,
+            FileTypeFilter = new[] { new FilePickerFileType("Android APK") { Patterns = new[] { "*.apk" } } }
+        });
+        if (files.Count == 0) return;
+        ApkPathBox.Text = files[0].Path.LocalPath;
+        if (string.IsNullOrWhiteSpace(OutputPathBox.Text))
+            OutputPathBox.Text = Path.Combine(Path.GetDirectoryName(files[0].Path.LocalPath)!, Path.GetFileNameWithoutExtension(files[0].Name) + "_unpacked");
     }
 
     private async void BrowseOutput_Click(object? sender, RoutedEventArgs e)
@@ -25,27 +36,78 @@ public partial class MainWindow : Window
 
     private async void Extract_Click(object? sender, RoutedEventArgs e)
     {
-        var apk = ApkPathBox.Text?.Trim(); var output = OutputPathBox.Text?.Trim();
-        if (string.IsNullOrWhiteSpace(apk) || string.IsNullOrWhiteSpace(output)) { StatusText.Text = "Select an APK and an output folder first."; return; }
-        ExtractButton.IsEnabled = false; OpenFolderButton.IsEnabled = false; Progress.IsIndeterminate = true; DetailsText.Text = "";
+        var apk = ApkPathBox.Text?.Trim();
+        var output = OutputPathBox.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(apk) || string.IsNullOrWhiteSpace(output))
+        {
+            StatusText.Text = "Choose an APK and destination folder first.";
+            return;
+        }
+
+        _activeOperation?.Dispose();
+        _activeOperation = new CancellationTokenSource();
+        var token = _activeOperation.Token;
+        ExtractButton.IsEnabled = false;
+        OpenFolderButton.IsEnabled = false;
+        OpenUnityButton.IsEnabled = false;
+        Progress.IsIndeterminate = true;
+        Progress.Value = 0;
+        DetailsText.Text = "";
+
         try
         {
-            var progress = new Progress<string>(s => StatusText.Text = s);
-            var result = await ApkExtractor.ExtractAsync(apk, output, progress);
-            _lastOutput = output; OpenFolderButton.IsEnabled = true; Progress.IsIndeterminate = false; Progress.Value = 100;
-            StatusText.Text = $"Extraction complete — {result.FileCount:N0} files";
-            DetailsText.Text = $"Extracted contents: {result.OutputDirectory}\nTotal uncompressed size: {FormatBytes(result.BytesWritten)}\nUnity version: {result.UnityVersion ?? "Not detected"}\n\n{string.Join("\n", result.Findings)}\n\nNext: open the detected Unity Data folder with an asset exporter to convert models, textures, audio, scenes, and prefabs.";
+            var progress = new Progress<string>(message => StatusText.Text = message);
+            var result = await ApkExtractor.ExtractAsync(apk, output, progress, token);
+            _lastOutput = output;
+            _lastUnityData = result.UnityDataDirectory;
+            OpenFolderButton.IsEnabled = true;
+            OpenUnityButton.IsEnabled = !string.IsNullOrWhiteSpace(_lastUnityData) && Directory.Exists(_lastUnityData);
+            Progress.IsIndeterminate = false;
+            Progress.Value = 100;
+            StatusText.Text = $"Unpack complete — {result.FileCount:N0} files";
+            DetailsText.Text =
+                $"APK contents: {result.OutputDirectory}\n" +
+                $"Extracted size: {FormatBytes(result.BytesWritten)}\n" +
+                $"Unity version: {result.UnityVersion ?? "Not detected"}\n" +
+                $"Unity Data: {result.UnityDataDirectory ?? "Not detected"}\n\n" +
+                string.Join("\n", result.Findings) +
+                "\n\nAsset conversion is not included in Beta 1. Open the detected Data folder in a compatible Unity asset exporter.";
         }
-        catch (Exception ex) { Progress.IsIndeterminate = false; StatusText.Text = "Extraction failed"; DetailsText.Text = ex.Message; }
-        finally { ExtractButton.IsEnabled = true; }
+        catch (OperationCanceledException)
+        {
+            Progress.IsIndeterminate = false;
+            StatusText.Text = "Unpack cancelled.";
+            DetailsText.Text = "The current extraction was cancelled. Files already written remain in the output folder.";
+        }
+        catch (Exception ex)
+        {
+            Progress.IsIndeterminate = false;
+            StatusText.Text = "Unpack failed.";
+            DetailsText.Text = ex.Message;
+        }
+        finally
+        {
+            ExtractButton.IsEnabled = true;
+            _activeOperation?.Dispose();
+            _activeOperation = null;
+        }
     }
 
-    private void OpenFolder_Click(object? sender, RoutedEventArgs e)
+    private void OpenFolder_Click(object? sender, RoutedEventArgs e) => OpenPath(_lastOutput);
+    private void OpenUnity_Click(object? sender, RoutedEventArgs e) => OpenPath(_lastUnityData);
+
+    private void OpenPath(string? path)
     {
-        if (_lastOutput is null || !Directory.Exists(_lastOutput)) return;
-        try { Process.Start(new ProcessStartInfo { FileName = _lastOutput, UseShellExecute = true }); }
+        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return;
+        try { Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true }); }
         catch (Exception ex) { StatusText.Text = ex.Message; }
     }
 
-    private static string FormatBytes(long bytes) => bytes switch { >= 1_073_741_824 => $"{bytes / 1_073_741_824d:0.##} GB", >= 1_048_576 => $"{bytes / 1_048_576d:0.##} MB", >= 1024 => $"{bytes / 1024d:0.##} KB", _ => $"{bytes} B" };
+    private static string FormatBytes(long bytes) => bytes switch
+    {
+        >= 1_073_741_824 => $"{bytes / 1_073_741_824d:0.##} GB",
+        >= 1_048_576 => $"{bytes / 1_048_576d:0.##} MB",
+        >= 1024 => $"{bytes / 1024d:0.##} KB",
+        _ => $"{bytes} B"
+    };
 }
