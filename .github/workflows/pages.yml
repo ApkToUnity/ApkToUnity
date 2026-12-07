@@ -26,26 +26,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Prepare website with /docs destination and root redirect
+      - name: Prepare website at the project root
         shell: bash
         run: |
-          mkdir -p site/docs
-          cp -R docs/. site/docs/
-          cat > site/index.html <<'EOF'
-          <!doctype html>
-          <html lang="en">
-          <head>
-            <meta charset="utf-8">
-            <meta http-equiv="refresh" content="0; url=/ApkToUnity/docs/">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Redirecting to APK to Unity downloads</title>
-            <link rel="canonical" href="https://apktounity.github.io/ApkToUnity/docs/">
-          </head>
-          <body>
-            <p>Redirecting to <a href="/ApkToUnity/docs/">APK to Unity downloads</a>…</p>
-          </body>
-          </html>
-          EOF
+          mkdir -p site
+          cp -R docs/. site/
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
