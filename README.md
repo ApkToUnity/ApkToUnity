@@ -216,6 +216,10 @@ APK to Unity is distributed under the [MIT License](LICENSE). Read the complete 
 
 </div>
 
+## Download website
+
+The download landing page is deployed from `docs/` using GitHub Pages. It currently labels **Beta 1 — Coming Soon** until a public release is ready. The Windows and macOS build jobs also attempt to capture screenshots of the running desktop application and upload them as separate workflow artifacts named `APK-to-Unity-screenshot-win-x64` and `APK-to-Unity-screenshot-osx-x64`. Screenshot capture is best-effort and does not fail a platform build.
+
 ## HTML desktop interface
 
 The desktop UI is written in HTML and CSS and rendered inside an embedded native Avalonia WebView. It remains inside the APK to Unity window and does not open the system browser. The native rendering engine is WebView2 on Windows, WKWebView on macOS, and WebKitGTK/WPE on Linux. Linux distributions may require WebKitGTK runtime packages.
